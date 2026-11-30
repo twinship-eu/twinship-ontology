@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 - Pull-request review: the reviewer agent runs on the branch before the pull request is opened, and its report is posted as the pull request's first comment with how each finding was handled
 - Pull-request review reports are short (findings of at most three lines, at most ten), the status line counts the findings and how they were handled, and a hook (`.claude/hooks/readonly-bash.sh`) limits the reviewer agent to commands that read.
+- Pull-request review: a re-review covers only the fix commits, once; the read-only hook is stricter and tested (`tests/test_review_hook.py`)
 
 ### Fixed
 - `scripts/requirements.txt` lists `openpyxl`, needed by `extract_imo_compendium.py`; the development tools are listed once, in `[dependency-groups]` of `pyproject.toml`
