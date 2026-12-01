@@ -632,7 +632,7 @@
             owl:onProperty ido:partOf ;
             owl:someValuesFrom :VesselSystem ],
         [ a owl:Restriction ;
-            owl:onProperty :twOSPPowerInKWh ;
+            owl:onProperty :twOSPPowerInKW ;
             owl:someValuesFrom xsd:double ],
         [ a owl:Restriction ;
             owl:onProperty :twOSPTimeInHours ;
@@ -709,7 +709,7 @@
             owl:onProperty ido:partOf ;
             owl:someValuesFrom :VesselSystem ],
         [ a owl:Restriction ;
-            owl:onProperty :twFCPowerInMWh ;
+            owl:onProperty :twFCPowerInMW ;
             owl:someValuesFrom xsd:double ],
         [ a owl:Restriction ;
             owl:onProperty :twFCVoltageInVolts ;
@@ -732,7 +732,7 @@
             owl:onProperty ido:partOf ;
             owl:someValuesFrom :VesselSystem ],
         [ a owl:Restriction ;
-            owl:onProperty :twEMPowerInMWh ;
+            owl:onProperty :twEMPowerInMW ;
             owl:someValuesFrom xsd:double ],
         [ a owl:Restriction ;
             owl:onProperty :twEMVoltageInVolts ;
@@ -831,7 +831,7 @@
             owl:onProperty :consume ;
             owl:someValuesFrom :Fuel ],
         [ a owl:Restriction ;
-            owl:onProperty :twAMMCELLPowerCapacityInKWh ;
+            owl:onProperty :twAMMCELLPowerInKW ;
             owl:someValuesFrom xsd:double ],
         :EnergySystem .
 
@@ -1425,10 +1425,6 @@
 :twFuelConsumptionRateInMTPerHr a owl:DatatypeProperty ;
     rdfs:label "Fuel consumption rate in MT per hr" ;
     rdfs:comment "Fuel consumption rate in metric tons per hour." ;
-    skos:notation "IMO0790" ;
-    skos:altLabel "Fuel bunker pumping rate" ;
-    dcterms:description "The maximum pumping rate of the fuel being supplied by the bunker barge. Measurement is cubic meters per hour, or metric tonne per hour. (Numeric field, integer)." ;
-    dcterms:source <https://www.imo.org/> ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1910,9 +1906,9 @@
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twEMPowerInMWh a owl:DatatypeProperty ;
-    rdfs:label "EM power in MWh" ;
-    rdfs:comment "Electric motor rating, recorded as energy in megawatt-hours." ;
+:twEMPowerInMW a owl:DatatypeProperty ;
+    rdfs:label "EM power in MW" ;
+    rdfs:comment "Rated power of the electric motor in megawatts." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1928,9 +1924,9 @@
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twFCPowerInMWh a owl:DatatypeProperty ;
-    rdfs:label "FC power in MWh" ;
-    rdfs:comment "Frequency converter rating, recorded as energy in megawatt-hours." ;
+:twFCPowerInMW a owl:DatatypeProperty ;
+    rdfs:label "FC power in MW" ;
+    rdfs:comment "Rated power of the frequency converter in megawatts." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1994,9 +1990,9 @@
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twOSPPowerInKWh a owl:DatatypeProperty ;
-    rdfs:label "OSP power in kWh" ;
-    rdfs:comment "On-shore power capacity, as energy in kilowatt-hours." ;
+:twOSPPowerInKW a owl:DatatypeProperty ;
+    rdfs:label "OSP power in kW" ;
+    rdfs:comment "Rated power of the on-shore power connection in kilowatts." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -2006,9 +2002,9 @@
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twAMMCELLPowerCapacityInKWh a owl:DatatypeProperty ;
-    rdfs:label "AMMCELL power capacity in kWh" ;
-    rdfs:comment "Ammonia fuel cell capacity, as energy in kilowatt-hours." ;
+:twAMMCELLPowerInKW a owl:DatatypeProperty ;
+    rdfs:label "AMMCELL power in kW" ;
+    rdfs:comment "Rated power of the ammonia fuel cell in kilowatts." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -2431,8 +2427,8 @@
 
 :FrequencyConverterSystem rdfs:subClassOf
     [ a owl:Restriction ;
-      owl:onProperty :hasQuantityEnergy ;
-      owl:someValuesFrom :TwinShipQuantityEnergy ] ,
+      owl:onProperty :hasQuantityPower ;
+      owl:someValuesFrom :TwinShipQuantityPower ] ,
     [ a owl:Restriction ;
       owl:onProperty :hasQuantityElectricPotential ;
       owl:someValuesFrom :TwinShipQuantityElectricPotential ] ,
@@ -2442,8 +2438,8 @@
 
 :ElectricMotorSystem rdfs:subClassOf
     [ a owl:Restriction ;
-      owl:onProperty :hasQuantityEnergy ;
-      owl:someValuesFrom :TwinShipQuantityEnergy ] ,
+      owl:onProperty :hasQuantityPower ;
+      owl:someValuesFrom :TwinShipQuantityPower ] ,
     [ a owl:Restriction ;
       owl:onProperty :hasQuantityElectricPotential ;
       owl:someValuesFrom :TwinShipQuantityElectricPotential ] ,
@@ -2483,8 +2479,8 @@
 
 :FuelCellSystem rdfs:subClassOf
     [ a owl:Restriction ;
-      owl:onProperty :hasQuantityEnergy ;
-      owl:someValuesFrom :TwinShipQuantityEnergy ] .
+      owl:onProperty :hasQuantityPower ;
+      owl:someValuesFrom :TwinShipQuantityPower ] .
 
 :AUXLOAD rdfs:subClassOf
     [ a owl:Restriction ;
@@ -2493,8 +2489,8 @@
 
 :OSP rdfs:subClassOf
     [ a owl:Restriction ;
-      owl:onProperty :hasQuantityEnergy ;
-      owl:someValuesFrom :TwinShipQuantityEnergy ] ,
+      owl:onProperty :hasQuantityPower ;
+      owl:someValuesFrom :TwinShipQuantityPower ] ,
     [ a owl:Restriction ;
       owl:onProperty :hasQuantityTime ;
       owl:someValuesFrom :TwinShipQuantityTime ] .

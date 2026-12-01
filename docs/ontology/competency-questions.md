@@ -87,7 +87,7 @@ under [`tests/competency/`](../../tests/competency/).
 | CQ No. | Competency Question | Status | Test file |
 |--------|---------------------|--------|-----------|
 | CQ-25 | What Energy Storage System (battery) capacity (MWh), C-rate, depth of discharge (%), and cycle life are available on each vessel? | 🔲 | — |
-| CQ-26 | Is any vessel connected to On Shore Power (cold ironing), and for how many hours and at what power (kWh)? (Port-side emissions reduction) | 🔲 | — |
+| CQ-26 | Is any vessel connected to On Shore Power (cold ironing), and for how many hours and at what power (kW)? (Port-side emissions reduction) | 🔲 | — |
 
 ---
 

@@ -34,10 +34,10 @@ twsh:FrequencyConverterSystemShape a sh:NodeShape ;
         sh:message "FC frequency must be a single number" ;
     ] ;
     sh:property [
-        sh:path tws:twFCPowerInMWh ;
+        sh:path tws:twFCPowerInMW ;
         sh:maxCount 1 ;
         sh:datatype xsd:double ;
-        sh:message "FC rating (MWh) must be a single number" ;
+        sh:message "FC rated power (MW) must be a single number" ;
     ] .
 
 # Shape for ElectricMotorSystem
@@ -68,10 +68,10 @@ twsh:ElectricMotorSystemShape a sh:NodeShape ;
         sh:message "Motor frequency must be a single number" ;
     ] ;
     sh:property [
-        sh:path tws:twEMPowerInMWh ;
+        sh:path tws:twEMPowerInMW ;
         sh:maxCount 1 ;
         sh:datatype xsd:double ;
-        sh:message "Motor rating (MWh) must be a single number" ;
+        sh:message "Motor rated power (MW) must be a single number" ;
     ] .
 
 # Shape for ElectricMotorShaft
