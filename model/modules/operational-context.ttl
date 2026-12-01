@@ -83,7 +83,7 @@
         [ a owl:Restriction ; owl:onProperty :hasTrimCondition              ; owl:someValuesFrom :TrimCondition            ],
         [ a owl:Restriction ; owl:onProperty :hasLoadingPreset              ; owl:someValuesFrom :LoadingPreset            ],
         [ a owl:Restriction ; owl:onProperty :hasWeatherCondition           ; owl:someValuesFrom :WeatherCondition         ],
-        [ a owl:Restriction ; owl:onProperty :twStateDurationHours          ; owl:someValuesFrom xsd:decimal               ],
+        [ a owl:Restriction ; owl:onProperty :twStateDurationInHours          ; owl:someValuesFrom xsd:decimal               ],
         [ a owl:Restriction ; owl:onProperty :twTimeSharePercentage         ; owl:someValuesFrom xsd:decimal               ],
         [ a owl:Restriction ; owl:onProperty :twStateLabel                  ; owl:someValuesFrom xsd:string                ],
         [ a owl:Restriction ; owl:onProperty :twEngineSpeedInRevPerMin         ; owl:someValuesFrom xsd:decimal               ],
@@ -143,7 +143,7 @@
         [ a owl:Restriction ; owl:onProperty :summarisesVoyage          ; owl:someValuesFrom :Voyage                ],
         [ a owl:Restriction ; owl:onProperty :summarisesOperatingState  ; owl:someValuesFrom :OperatingState        ],
         [ a owl:Restriction ; owl:onProperty :twRecordCount             ; owl:someValuesFrom xsd:integer            ],
-        [ a owl:Restriction ; owl:onProperty :twSamplingIntervalMinutes ; owl:someValuesFrom xsd:decimal            ] .
+        [ a owl:Restriction ; owl:onProperty :twSamplingIntervalInMinutes ; owl:someValuesFrom xsd:decimal            ] .
 
 :VesselSpeedBin a owl:Class ;
     rdfs:label "Vessel Speed Bin" ;
@@ -161,7 +161,7 @@
     rdfs:comment "A statistical distribution describing frequency, duration, or share of observations in states, modes, or bins." ;
     rdfs:subClassOf :TwinShipInformationObject ,
         [ a owl:Restriction ; owl:onProperty :summarisesOperatingState ; owl:someValuesFrom :OperatingState ],
-        [ a owl:Restriction ; owl:onProperty :twStateDurationHours     ; owl:someValuesFrom xsd:decimal    ],
+        [ a owl:Restriction ; owl:onProperty :twStateDurationInHours     ; owl:someValuesFrom xsd:decimal    ],
         [ a owl:Restriction ; owl:onProperty :twTimeSharePercentage    ; owl:someValuesFrom xsd:decimal    ],
         [ a owl:Restriction ; owl:onProperty :twStateFrequency         ; owl:someValuesFrom xsd:decimal    ],
         [ a owl:Restriction ; owl:onProperty :twRecordCount            ; owl:someValuesFrom xsd:integer    ] .
@@ -424,8 +424,8 @@
 # #
 # #################################################################
 
-:twStateDurationHours a owl:DatatypeProperty ;
-    rdfs:label "State duration hours" ;
+:twStateDurationInHours a owl:DatatypeProperty ;
+    rdfs:label "State duration in hours" ;
     rdfs:comment "Total duration spent in an operating state, in decimal hours." ;
     rdfs:range xsd:decimal ;
     rdfs:subPropertyOf :TwinShipDataProperties .
@@ -508,8 +508,8 @@
     rdfs:range xsd:integer ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twSamplingIntervalMinutes a owl:DatatypeProperty ;
-    rdfs:label "Sampling interval minutes" ;
+:twSamplingIntervalInMinutes a owl:DatatypeProperty ;
+    rdfs:label "Sampling interval in minutes" ;
     rdfs:comment "Time interval between successive sensor readings or data records, in minutes." ;
     rdfs:range xsd:decimal ;
     rdfs:subPropertyOf :TwinShipDataProperties .

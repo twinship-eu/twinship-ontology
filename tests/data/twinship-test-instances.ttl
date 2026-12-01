@@ -102,7 +102,7 @@ td:Vessel1MainEngine a :MainEngineSystem, :FourStroke, :DieselEngine, :EngineSys
 td:Vessel1Propeller a :PropellerSystem, :FPP ;
     rdfs:label "Vessel 1 Propeller (FPP)" ;
     ido:partOf td:Vessel1 ;
-    :twPropellerDiameterMm         "4800.0"^^xsd:double ;
+    :twPropellerDiameterInMm         "4800.0"^^xsd:double ;
     :twPropellerPitchDiameterRatio "0.72"^^xsd:double .
 
 # Gearbox
@@ -212,7 +212,7 @@ td:Vessel2MainEngine a :MainEngineSystem, :TwoStroke, :DieselEngine, :EngineSyst
 td:Vessel2Propeller a :PropellerSystem, :FPP ;
     rdfs:label "Vessel 2 Propeller (FPP)" ;
     ido:partOf td:Vessel2 ;
-    :twPropellerDiameterMm         "6200.0"^^xsd:double ;
+    :twPropellerDiameterInMm         "6200.0"^^xsd:double ;
     :twPropellerPitchDiameterRatio "0.68"^^xsd:double .
 
 # Auxiliary Engine — connected to PMS
@@ -316,7 +316,7 @@ td:Vessel3GenSet2 a :GenSetSystem, :FourStroke, :DieselEngine, :EngineSystem ;
 td:Vessel3Propeller a :PropellerSystem, :CPP ;
     rdfs:label "Vessel 3 Propeller (CPP)" ;
     ido:partOf td:Vessel3 ;
-    :twPropellerDiameterMm         "4200.0"^^xsd:double ;
+    :twPropellerDiameterInMm         "4200.0"^^xsd:double ;
     :twPropellerPitchDiameterRatio "0.80"^^xsd:double ;
     :twPropellerPitchMaxInPercentage "100.0"^^xsd:double .
 

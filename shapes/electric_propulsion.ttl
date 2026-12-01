@@ -22,10 +22,10 @@ twsh:FrequencyConverterSystemShape a sh:NodeShape ;
         sh:message "Frequency converter label must be a string or language-tagged string, at most one per language" ;
     ] ;
     sh:property [
-        sh:path tws:twEMPowerInMWh ;
+        sh:path tws:twFCPowerInMWh ;
         sh:maxCount 1 ;
         sh:datatype xsd:double ;
-        sh:message "FC power must be a single number" ;
+        sh:message "FC rating (MWh) must be a single number" ;
     ] .
 
 # Shape for ElectricMotorSystem
@@ -47,7 +47,7 @@ twsh:ElectricMotorSystemShape a sh:NodeShape ;
         sh:path tws:twEMPowerInMWh ;
         sh:maxCount 1 ;
         sh:datatype xsd:double ;
-        sh:message "Motor power must be a single number" ;
+        sh:message "Motor rating (MWh) must be a single number" ;
     ] .
 
 # Shape for ElectricMotorShaft
