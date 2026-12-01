@@ -1,6 +1,6 @@
 # TwinShip Ontology — Test Suite
 
-This directory contains automated tests for the TwinShip ontology. Tests are run with [pytest](https://docs.pytest.org/) using [rdflib](https://rdflib.readthedocs.io/) to execute SPARQL queries directly against the merged ontology. It also checks the SHACL shapes (`test_shapes.py`), repository rules (`test_repository_rules.py`) the reviewer agent's read-only hook (`test_review_hook.py`) and the agents' commit guard (`test_commit_guard.py`).
+This directory contains automated tests for the TwinShip ontology. Tests are run with [pytest](https://docs.pytest.org/) using [rdflib](https://rdflib.readthedocs.io/) to execute SPARQL queries directly against the merged ontology. It also checks the SHACL shapes (`test_shapes.py`), repository rules (`test_repository_rules.py`), the reviewer agent's read-only hook (`test_review_hook.py`) and the agents' commit guard (`test_commit_guard.py`).
 
 ## Directory Structure
 
