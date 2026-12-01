@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Agents: a commit guard (`.claude/hooks/commit-guard.sh`) lets a plain commit on a work branch through only when the mechanical conditions hold; CONTRIBUTING has a table of checks by change type, and the reviewer checks IDO and restriction-based modelling
 
 ### Fixed
+- `twEMPowerInMWh`, `twOSPPowerInKWh` and `twAMMCELLPowerCapacityInKWh` are no longer sub-properties of `twPowerMaxInKW`: their values are energy in MWh or kWh, which inference would have returned as power in kW. Each now has its own `xsd:double` range; their comments say they hold energy, and the `EM`/`FC` comments say they are used for both electric motors and frequency converters
 - `scripts/requirements.txt` lists `openpyxl`, needed by `extract_imo_compendium.py`; the development tools are listed once, in `[dependency-groups]` of `pyproject.toml`
 
 ## [0.1.3] - 2026-11-23

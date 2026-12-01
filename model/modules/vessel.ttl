@@ -1843,18 +1843,19 @@
 
 :twEMPowerInMWh a owl:DatatypeProperty ;
     rdfs:label "EM power in MWh" ;
-    rdfs:comment "Electric motor power capacity in megawatt-hours." ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:comment "Electric motor or frequency converter rating, recorded as energy in megawatt-hours. Used for both electric motors and frequency converters." ;
+    rdfs:range xsd:double ;
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twFCVoltageInVolts a owl:DatatypeProperty ;
     rdfs:label "FC voltage in volts" ;
-    rdfs:comment "Frequency converter voltage in volts." ;
+    rdfs:comment "Voltage in volts. Used for both frequency converters and electric motors." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twFCFrequencyInHz a owl:DatatypeProperty ;
     rdfs:label "FC frequency in Hz" ;
-    rdfs:comment "Frequency converter output frequency in hertz." ;
+    rdfs:comment "Frequency in hertz (converter output, motor supply). Used for both frequency converters and electric motors." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1907,9 +1908,10 @@
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twOSPPowerInKWh a owl:DatatypeProperty ;
-    rdfs:label "OSP power in KWh" ;
-    rdfs:comment "On Shore Power capacity in kilowatt-hours." ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:label "OSP power in kWh" ;
+    rdfs:comment "On-shore power capacity, as energy in kilowatt-hours." ;
+    rdfs:range xsd:double ;
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twOSPTimeInHours a owl:DatatypeProperty ;
     rdfs:label "OSP time in hours" ;
@@ -1918,9 +1920,10 @@
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twAMMCELLPowerCapacityInKWh a owl:DatatypeProperty ;
-    rdfs:label "AMMCELL power capacity in KWh" ;
-    rdfs:comment "Ammonia fuel cell power capacity in kilowatt-hours." ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:label "AMMCELL power capacity in kWh" ;
+    rdfs:comment "Ammonia fuel cell capacity, as energy in kilowatt-hours." ;
+    rdfs:range xsd:double ;
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twAUXLDShipServicesPowerInKW a owl:DatatypeProperty ;
     rdfs:label "AUXLD ship services power in kW" ;
