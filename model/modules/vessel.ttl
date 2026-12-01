@@ -1843,7 +1843,7 @@
 
 :twEMPowerInMWh a owl:DatatypeProperty ;
     rdfs:label "EM power in MWh" ;
-    rdfs:comment "Electric motor or frequency converter rating, as energy in megawatt-hours as given in the source data. Used for both electric motors and frequency converters." ;
+    rdfs:comment "Electric motor or frequency converter rating, recorded as energy in megawatt-hours. Used for both electric motors and frequency converters." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1855,7 +1855,7 @@
 
 :twFCFrequencyInHz a owl:DatatypeProperty ;
     rdfs:label "FC frequency in Hz" ;
-    rdfs:comment "Output frequency in hertz. Used for both frequency converters and electric motors." ;
+    rdfs:comment "Frequency in hertz (converter output, motor supply). Used for both frequency converters and electric motors." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
