@@ -122,16 +122,12 @@ These scripts form the main website generation pipeline:
 
 ### Paper Diagram Generation
 
-- **`generate_drawio.py`** — Generate Graffoo-style draw.io diagrams for ontology papers (A4 landscape, all modules). Produces `diagrams/*.drawio` (gitignored). Includes:
-  - `modules.drawio` — module dependency graph (SSN Figure 2 style)
-  - `overview.drawio` — cross-module class diagram with dashed module boundary boxes (SSN Figure 3 style); only classes connected across modules are shown
-  - Per-module diagrams for `vessel`, `operational-context`, `operational-modes`, `weather-conditions`, `statistics` — connectivity-scored class selection, module colour coding, IDO `partOf`/`connectedTo` structure
-  - Key tuning constants: `MODULE_MAX_CLASSES`, `OVERVIEW_GROUP_POS`, `MANUAL_LINKS`
-  - Also loads `model/external/IDO_20240503.ttl` to correctly detect `ido:partOf`, `ido:connectedTo`, `ido:directlyConnectedTo` restrictions
+- **`generate_drawio.py`** — Generate Graffoo-style draw.io diagrams of the modules for the paper. What each figure shows (classes, data properties, hidden edges) is set in **`figures.toml`**; Graphviz (`dot`, and `unflatten` for wide fan-outs) computes positions and edge routes, trying both directions and keeping the layout that fits the print area best (900 px for a full-width figure). Output: `diagrams/*.drawio` (gitignored), editable in draw.io. Figures: `modules` (imports, read from `owl:imports`), `overview` (selected classes and their links across modules), `vessel-systems`, `vessel-topology`, `operational-context`, `operational-modes`, `weather-conditions`, `statistics`. Needs Graphviz on the PATH (e.g. `brew install graphviz`); no Python dependency.
+- **`generate_figures.sh`** — Run `generate_drawio.py` and export every figure to PDF with the draw.io desktop app (`DRAWIO` overrides its path). `tests/test_figures.py` checks that no boxes overlap and all fit the page; it is skipped without Graphviz.
 
   ```bash
-  uv run python scripts/generate_drawio.py
-  uv run python scripts/generate_drawio.py --out-dir path/to/diagrams
+  ./scripts/generate_figures.sh               # diagrams/*.drawio and *.pdf
+  uv run python scripts/generate_drawio.py --only overview statistics
   ```
 
 ### Standards Alignment Scripts
