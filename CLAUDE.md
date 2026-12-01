@@ -67,7 +67,7 @@ Before opening a pull request, run the `pr-reviewer` agent (`.claude/agents/pr-r
 - **Commits are authored by the person running the session.** The agent is a co-author in the trailer (`Co-Authored-By`), and never sets its own author or committer.
 - `main` only receives release PRs from `develop` (merge commit, not squash), approved by the maintainer.
 - Releases: bump the version (see Common Pitfalls 10) and `CHANGELOG.md` on `develop` before the release PR; tag `vX.Y.Z` on `main` after merging: an annotated tag ("Version X.Y.Z" and one short paragraph), no GitHub release. The tag triggers `deploy.yml`.
-- Versioning: Semantic Versioning, independent of `twinship-data-pipeline` (the numbers don't move together). Before 1.0, breaking or added terms, modules, individuals, restrictions or shapes raise the minor version; fixes to labels, comments, docs or a shape raise the patch version. From 1.0, breaking changes raise the major version.
+- Versioning (from 0.2.0): Semantic Versioning, independent of `twinship-data-pipeline` (the numbers don't move together). Before 1.0, breaking or added terms, modules, individuals, restrictions or shapes raise the minor version; fixes to labels, comments, docs or a shape raise the patch version, but a fix that changes what data is valid counts as breaking. From 1.0, breaking changes raise the major version.
 
 ---
 
