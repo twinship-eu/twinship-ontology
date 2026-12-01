@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Pull-request review reports are short (findings of at most three lines, at most ten), the status line counts the findings and how they were handled, and a hook (`.claude/hooks/readonly-bash.sh`) limits the reviewer agent to commands that read.
 - Pull-request review: a re-review covers only the fix commits, once; the read-only hook is stricter and tested (`tests/test_review_hook.py`)
 - Agents: a commit guard (`.claude/hooks/commit-guard.sh`) lets a plain commit on a work branch through only when the mechanical conditions hold; CONTRIBUTING has a table of checks by change type, and the reviewer checks IDO and restriction-based modelling
+- Releases: the version follows Semantic Versioning independently of the data pipeline, and a release is an annotated tag without a GitHub release (`CLAUDE.md`)
 
 ### Fixed
 - Standards annotations that did not match their property were removed or corrected: IMO0647 (generator production, energy) on `twGeneratorPowerMaxInKW`, IMO0788 (bunker tanker fuel temperature) on `twShaftGeneratorFuelTempInDegC`, IMO0617 (average propeller speed) on `twShaftSpeedMaxInRevPerMin`, IMO0790 (bunker barge pumping rate) on `twFuelConsumptionRateInMTPerHr`; `dcterms:source` of `twShaftTorqueMaxInKnm` is now an IRI
