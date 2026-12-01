@@ -113,3 +113,18 @@ def test_properties_have_class_restrictions(source_graph: Graph) -> None:
     ), f"Add a class restriction: {sorted(missing - UNRESTRICTED_ALLOWED)}"
     fixed = UNRESTRICTED_ALLOWED - missing
     assert not fixed, f"Restricted now; remove from UNRESTRICTED_ALLOWED: {sorted(fixed)}"
+
+
+def test_datatype_properties_declare_range(source_graph: Graph) -> None:
+    """Every TwinShip datatype property declares its own rdfs:range (CLAUDE.md, Common Pitfalls 2).
+
+    A range inherited through rdfs:subPropertyOf is not enough: it hides the datatype
+    from readers of the property and breaks when the property is moved.
+    """
+    tws = "https://twin-ship.eu/twinship#"
+    missing = sorted(
+        str(p)[len(tws) :]
+        for p in source_graph.subjects(RDF.type, OWL.DatatypeProperty)
+        if str(p).startswith(tws) and source_graph.value(p, RDFS.range) is None
+    )
+    assert missing == ["TwinShipDataProperties"], f"Add rdfs:range: {missing}"

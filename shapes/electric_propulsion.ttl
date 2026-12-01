@@ -22,6 +22,18 @@ twsh:FrequencyConverterSystemShape a sh:NodeShape ;
         sh:message "Frequency converter label must be a string or language-tagged string, at most one per language" ;
     ] ;
     sh:property [
+        sh:path tws:twFCVoltageInVolts ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "FC voltage must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twFCFrequencyInHz ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "FC frequency must be a single number" ;
+    ] ;
+    sh:property [
         sh:path tws:twFCPowerInMWh ;
         sh:maxCount 1 ;
         sh:datatype xsd:double ;
@@ -42,6 +54,18 @@ twsh:ElectricMotorSystemShape a sh:NodeShape ;
         sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
         sh:uniqueLang true ;
         sh:message "Electric motor label must be a string or language-tagged string, at most one per language" ;
+    ] ;
+    sh:property [
+        sh:path tws:twEMVoltageInVolts ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Motor voltage must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twEMFrequencyInHz ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Motor frequency must be a single number" ;
     ] ;
     sh:property [
         sh:path tws:twEMPowerInMWh ;

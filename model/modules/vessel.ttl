@@ -1439,7 +1439,7 @@
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twFuelDensityAt15DegCInKgPerLitre a owl:DatatypeProperty ;
-    rdfs:label "Fuel density at 15 °C in kg per litre" ;
+    rdfs:label "Fuel density at 15 degrees C in kg per litre" ;
     rdfs:comment "Fuel density at 15 degrees Celsius in kilograms per litre." ;
     skos:notation "IMO0659" ;
     skos:altLabel "Fuel, density" ;
@@ -1731,10 +1731,6 @@
 :twShaftGeneratorFuelTempInDegC a owl:DatatypeProperty ;
     rdfs:label "Shaft generator fuel temp in degrees C" ;
     rdfs:comment "Shaft generator fuel temperature in degrees Celsius." ;
-    skos:notation "IMO0788" ;
-    skos:altLabel "Fuel bunker temperature" ;
-    dcterms:description "The temperature of the fuel bunkers in the bunker tanker / supplying barge. Measured in degree Celsius. (Numeric value with two decimals)." ;
-    dcterms:source <https://www.imo.org/> ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twFuelTempInDegC .
 
@@ -1787,10 +1783,6 @@
 :twShaftSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Shaft speed max in rev per min" ;
     rdfs:comment "Maximum shaft rotational speed in revolutions per minute." ;
-    skos:notation "IMO0617" ;
-    skos:altLabel "Speed propeller" ;
-    dcterms:description "The average of each propeller(s) speed measured in Revolutions Per Minute (RPM)." ;
-    dcterms:source <https://www.imo.org/> ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
@@ -1800,7 +1792,7 @@
     skos:notation "ME_SHFT_TOR" ;
     skos:altLabel "Main Engine Shaft Torque" ;
     dcterms:description "The torque transmitted by the main engine to the propulsion shaft, measured at the output flange of the engine." ;
-    dcterms:source "<https://www.iso.org/>" ;
+    dcterms:source <https://www.iso.org/> ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twTorqueMaxInKnm .
 
