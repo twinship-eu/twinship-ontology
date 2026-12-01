@@ -14,6 +14,11 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 pytestmark = pytest.mark.skipif(shutil.which("dot") is None, reason="Graphviz not installed")
+pytest.importorskip("tomllib")  # generate_drawio.py needs Python 3.11
+
+# A figure may exceed its print area (figures.toml: width × height) by this much;
+# text then prints smaller (900 px × 1.25 ≈ 5.3 pt for 12 px text).
+MAX_OVERSIZE = 1.25
 
 
 @pytest.fixture(scope="module")
@@ -46,12 +51,19 @@ def _boxes(path: Path) -> tuple[list[tuple[str, float, float, float, float]], fl
 
 
 def test_all_figures_written(figures):
-    names = {p.stem for p in figures}
-    assert {"modules", "overview", "statistics"} <= names
+    import generate_drawio
+
+    _, configured = generate_drawio.load_config(ROOT / "scripts" / "figures.toml")
+    assert {r.path.stem for r in figures} == {f.name for f in configured}
+
+
+def test_figures_fit_print_area(figures):
+    for r in figures:
+        assert r.fit <= MAX_OVERSIZE, f"{r.path.name}: {r.size} is {r.fit:.2f} × the print area"
 
 
 def test_no_overlapping_boxes(figures):
-    for path in figures:
+    for path in (r.path for r in figures):
         boxes, _, _ = _boxes(path)
         for i, (a, ax, ay, aw, ah) in enumerate(boxes):
             for b, bx, by, bw, bh in boxes[i + 1 :]:
@@ -60,7 +72,7 @@ def test_no_overlapping_boxes(figures):
 
 
 def test_boxes_within_page(figures):
-    for path in figures:
+    for path in (r.path for r in figures):
         boxes, page_w, page_h = _boxes(path)
         for cid, x, y, w, h in boxes:
             assert x >= 0 and y >= 0, f"{path.name}: {cid} outside the page"

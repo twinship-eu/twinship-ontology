@@ -80,31 +80,28 @@ Generate Graffoo-style draw.io diagrams from the ontology source for use in pape
 uv run python scripts/generate_drawio.py
 ```
 
-This writes `.drawio` files to `diagrams/` (gitignored — regenerate as needed), all sized to A4 landscape:
+This writes `.drawio` files to `diagrams/` (gitignored — regenerate as needed); `./scripts/generate_figures.sh` also exports them to PDF with the draw.io desktop app. Both need [Graphviz](https://graphviz.org/) (`dot`, e.g. `brew install graphviz`), which lays out the boxes and routes the edges, and Python 3.11.
 
-| File | Style | Contents |
-|---|---|---|
-| `diagrams/modules.drawio` | SSN Fig. 2 | Module dependency graph — boxes and `imports` arrows only |
-| `diagrams/overview.drawio` | SSN Fig. 3 | Classes connected across modules, dashed module boundary boxes, colour-coded by module |
-| `diagrams/vessel.drawio` | Per-module | Most-connected vessel classes: `ido:partOf`/`connectedTo` structure, `consume` links |
-| `diagrams/operational-context.drawio` | Per-module | Voyage, leg, port, route, profiles, observations |
-| `diagrams/operational-modes.drawio` | Per-module | States/modes classes and named individuals |
-| `diagrams/weather-conditions.drawio` | Per-module | Weather/wind/wave/current conditions |
-| `diagrams/statistics.drawio` | Per-module | ML predictions, estimations, model cards (MCRO) |
+| File | Contents |
+|---|---|
+| `diagrams/modules.drawio` | Module dependency graph, read from `owl:imports` |
+| `diagrams/overview.drawio` | Selected classes and their links, grouped by module |
+| `diagrams/vessel-systems.drawio` | Vessel class hierarchy under the IDO-anchored abstraction classes |
+| `diagrams/vessel-topology.drawio` | Propulsion and energy topology: `connectedTo`, `directlyConnectedTo`, `consume` |
+| `diagrams/operational-context.drawio` | Voyage, leg, port, route, profiles, observations |
+| `diagrams/operational-modes.drawio` | Operating states, modes and bins, with the classes that use them |
+| `diagrams/weather-conditions.drawio` | Weather, wind, wave and current conditions |
+| `diagrams/statistics.drawio` | Predictions, estimations, observations, performance models |
 
-Open any `.drawio` file in [draw.io (diagrams.net)](https://www.diagrams.net/) to tune the layout, then export to PDF or SVG for publication.
+Open any `.drawio` file in [draw.io (diagrams.net)](https://www.diagrams.net/) for final touches, then export to PDF or SVG.
 
 **Graffoo notation used:**
-- Colour-coded boxes = OWL classes (module colour; data properties listed inside)
-- Dashed hollow-triangle arrows = `rdfs:subClassOf`
-- Solid open-head arrows = object properties (dashed = cross-module)
-- Grey boxes = cross-module class references (per-module diagrams)
-- Yellow ellipses = named individuals
+- Colour-coded boxes = OWL classes (module colour; data properties listed or counted inside)
+- Hollow-triangle arrows = `rdfs:subClassOf`
+- Open-head arrows = object properties (dashed = cross-module; two heads = the property runs both ways)
+- Grey boxes = classes from another module, with the module in brackets
 
-**Tuning:** key constants near the top of `scripts/generate_drawio.py`:
-- `MODULE_MAX_CLASSES` — how many classes to show per module diagram
-- `OVERVIEW_GROUP_POS` — spatial positions of module groups in the overview
-- `MANUAL_LINKS` — semantic cross-module links not encoded as OWL restrictions
+**Tuning:** `scripts/figures.toml` sets per figure the classes, the classes from other modules, how data properties are shown (`none`, `count`, `few`, `all`), the object properties to hide, and the print area (900 px wide for a full-width figure). `tests/test_figures.py` checks for overlaps and size.
 
 ### Ontology Statistics
 

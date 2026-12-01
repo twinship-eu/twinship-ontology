@@ -15,19 +15,25 @@ Usage:
     uv run python scripts/generate_drawio.py --out-dir diagrams --config scripts/figures.toml
 """
 
+from __future__ import annotations
+
 import argparse
 import fnmatch
 import html as _html
 import json
 import shutil
 import subprocess
-import tomllib
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
+
+try:
+    import tomllib
+except ImportError:  # Python < 3.11
+    tomllib = None
 
 TW_NS = "https://twin-ship.eu/twinship#"
 TW = Namespace(TW_NS)
@@ -177,14 +183,19 @@ class Figure:
 
 
 def load_config(path: Path) -> tuple[dict, list[Figure]]:
+    if tomllib is None:
+        raise SystemExit("generate_drawio.py needs Python 3.11 or later (tomllib).")
     with open(path, "rb") as f:
         cfg = tomllib.load(f)
     defaults = cfg.get("defaults", {})
     figures = []
     for entry in cfg.get("figure", []):
         merged = {**defaults, **entry}
-        known = {k: v for k, v in merged.items() if k in Figure.__dataclass_fields__}
-        figures.append(Figure(**known))
+        unknown = sorted(k for k in merged if k not in Figure.__dataclass_fields__)
+        if unknown:
+            name = entry.get("name", "?")
+            raise SystemExit(f"{path}: unknown keys for figure {name!r}: {unknown}")
+        figures.append(Figure(**merged))
     return cfg, figures
 
 
@@ -247,6 +258,42 @@ def _prop_lines(fig: Figure, props: list[tuple[str, str]]) -> list[str]:
     return lines
 
 
+def _link_edges(
+    links: list[tuple[str, URIRef, URIRef]],
+    nodes: dict[URIRef, Node],
+    onto: Ontology,
+    dash_cross: bool,
+) -> list[Edge]:
+    """One edge per pair and direction, labelled with all its properties.
+
+    A property that runs both ways between two classes is drawn once, with two
+    arrowheads; one-way properties between the same classes get their own edges.
+    """
+    props: dict[tuple[URIRef, URIRef], list[str]] = defaultdict(list)
+    for p, s, t in links:
+        if p not in props[(s, t)]:
+            props[(s, t)].append(p)
+    edges: list[Edge] = []
+    done: set[frozenset] = set()
+    for s, t in list(props):
+        pair = frozenset((s, t))
+        if pair in done:
+            continue
+        done.add(pair)
+        fwd, back = props.get((s, t), []), props.get((t, s), []) if s != t else []
+        both = [p for p in fwd if p in back]
+        dashed = dash_cross and onto.cls_module.get(s) != onto.cls_module.get(t)
+        if both:
+            edges.append(Edge(nodes[s].id, nodes[t].id, ", ".join(both), dashed=dashed, both=True))
+        rest = [p for p in fwd if p not in both]
+        if rest:
+            edges.append(Edge(nodes[s].id, nodes[t].id, ", ".join(rest), dashed=dashed))
+        rest = [p for p in back if p not in both]
+        if rest:
+            edges.append(Edge(nodes[t].id, nodes[s].id, ", ".join(rest), dashed=dashed))
+    return edges
+
+
 def build_module_figure(fig: Figure, onto: Ontology) -> tuple[list[Node], list[Edge]]:
     by_name = {_local(c): c for c in onto.cls_module}
     own = [c for c, m in onto.cls_module.items() if m == fig.module]
@@ -294,29 +341,15 @@ def build_module_figure(fig: Figure, onto: Ontology) -> tuple[list[Node], list[E
         if child in nodes and parent in nodes:
             edges.append(Edge(nodes[child].id, nodes[parent].id, kind="subclass"))
 
-    seen: set[tuple[str, str]] = set()
-    for prop, s, t in onto.obj_links:
-        if _hidden(prop, fig.hide_edges) or s not in nodes or t not in nodes:
-            continue
-        if s not in shown_set and not (fig.inbound and t in shown_set):
-            continue
-        key = (nodes[s].id, nodes[t].id)
-        label = prop
-        back = next(
-            (e for e in edges if (e.tgt, e.src) == key and e.kind == "link" and e.label == prop),
-            None,
-        )
-        if back is not None:  # symmetric link: one line with two arrowheads
-            back.both = True
-            continue
-        if key in seen:  # merge parallel links into one label
-            for e in edges:
-                if (e.src, e.tgt) == key and e.kind == "link":
-                    e.label = f"{e.label}, {prop}"
-            continue
-        seen.add(key)
-        cross = onto.cls_module.get(s) != onto.cls_module.get(t)
-        edges.append(Edge(nodes[s].id, nodes[t].id, label, dashed=cross))
+    links = [
+        (prop, s, t)
+        for prop, s, t in onto.obj_links
+        if not _hidden(prop, fig.hide_edges)
+        and s in nodes
+        and t in nodes
+        and (s in shown_set or (fig.inbound and t in shown_set))
+    ]
+    edges += _link_edges(links, nodes, onto, dash_cross=True)
     return list(nodes.values()), edges
 
 
@@ -331,6 +364,10 @@ def build_overview(fig: Figure, onto: Ontology) -> tuple[list[Node], list[Edge]]
         and onto.cls_module[s] != onto.cls_module[t]
     ]
     if fig.classes:  # exactly these classes, and all links among them
+        known = {_local(c) for c in onto.cls_module}
+        missing = [n for n in fig.classes if n not in known]
+        if missing:
+            raise SystemExit(f"{fig.name}: unknown classes in figures.toml: {missing}")
         classes = {c for c in onto.cls_module if _local(c) in fig.classes}
         cross = [
             (p, s, t)
@@ -346,16 +383,7 @@ def build_overview(fig: Figure, onto: Ontology) -> tuple[list[Node], list[Edge]]
         node = Node(f"n{len(nodes)}", _local(c), [], f, s, cluster=mod)
         _size(node)
         nodes[c] = node
-    edges: list[Edge] = []
-    seen: dict[tuple[str, str], Edge] = {}
-    for p, s, t in cross:
-        key = (nodes[s].id, nodes[t].id)
-        if key in seen:
-            seen[key].label += f", {p}"
-            continue
-        seen[key] = Edge(key[0], key[1], p)
-        edges.append(seen[key])
-    return list(nodes.values()), edges
+    return list(nodes.values()), _link_edges(cross, nodes, onto, dash_cross=False)
 
 
 def build_modules(fig: Figure, onto: Ontology, cfg: dict) -> tuple[list[Node], list[Edge]]:
@@ -681,7 +709,14 @@ def write_drawio(
 # ---------------------------------------------------------------------------
 
 
-def generate(config: Path, out_dir: Path, only: list[str] | None = None) -> list[Path]:
+@dataclass
+class Result:
+    path: Path
+    size: tuple[float, float]
+    fit: float  # scale needed to print within the figure's width × height (≤ 1: fits)
+
+
+def generate(config: Path, out_dir: Path, only: list[str] | None = None) -> list[Result]:
     cfg, figures = load_config(config)
     onto = load_ontology()
     written = []
@@ -697,7 +732,7 @@ def generate(config: Path, out_dir: Path, only: list[str] | None = None) -> list
         size = layout(fig, nodes, edges)
         path = out_dir / f"{fig.name}.drawio"
         write_drawio(fig, nodes, edges, size, path)
-        written.append(path)
+        written.append(Result(path, size, max(size[0] / fig.width, size[1] / fig.height)))
     return written
 
 
@@ -719,7 +754,7 @@ def main() -> None:
     print(f"Generating diagrams → {args.out_dir}/")
     written = generate(Path(args.config), Path(args.out_dir), args.only)
     if args.paths_file:
-        Path(args.paths_file).write_text("".join(f"{p}\n" for p in written), encoding="utf-8")
+        Path(args.paths_file).write_text("".join(f"{r.path}\n" for r in written), encoding="utf-8")
     print(f"Done — {len(written)} files written.")
 
 
