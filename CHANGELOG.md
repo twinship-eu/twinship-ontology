@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 - **A secret scan in CI** (`.github/workflows/secret-scan.yml`): gitleaks over the commits of every pull request into `develop`, and over the whole history when started by hand.
 - Fuel individuals `:HFO` (Heavy fuel oil), `:MDO` (Marine diesel oil) and `:MGO` (Marine gas oil), so data can refer to them without declaring them itself
@@ -15,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Breaking:** seven datatype properties renamed to the `In<unit>` suffix convention: `twSamplingIntervalMinutes` → `twSamplingIntervalInMinutes`, `twStateDurationHours` → `twStateDurationInHours`, `twVoyageDurationHours` → `twVoyageDurationInHours`, `twFuelDensityGrav15DegCKgPerLitre` → `twFuelDensityAt15DegCInKgPerLitre`, `twPropellerDiameterMm` → `twPropellerDiameterInMm`, `twPropellerSkewAngleDegree` → `twPropellerSkewAngleInDegrees`, `twRudderAngleDegree` → `twRudderAngleInDegrees`; shapes, CQ-07 and the test data follow
 - **Breaking:** `twFuelVolLitrePerHr` and its six sub-properties (boiler, bow and stern thruster, composite exhaust gas boiler, emergency diesel generator, shaft generator) renamed to `…FuelVolInLitrePerHr`
 - **Breaking:** electric motors and frequency converters have their own properties: `ElectricMotorSystem` uses `twEMPowerInMW`, `twEMVoltageInVolts` and `twEMFrequencyInHz` (two new), `FrequencyConverterSystem` uses `twFCPowerInMW` (new), `twFCVoltageInVolts` and `twFCFrequencyInHz`; the electric-propulsion shapes allow at most one `xsd:double` value for each of the six
+- Seven extension competency-question queries (CQE-10, -20, -21, -22, -26, -27, -28) revised (#32)
 - Every TwinShip datatype property declares its own `rdfs:range`; 87 had inherited it from their parent property (same datatypes)
 - Paper figures: `scripts/generate_drawio.py` lays out the module diagrams with Graphviz, and `scripts/figures.toml` sets what each figure shows; the vessel figure is split into `vessel-systems` and `vessel-topology`, and `scripts/generate_figures.sh` exports them to PDF. Needs Graphviz and the draw.io desktop app.
 - Pull-request review: the reviewer agent runs on the branch before the pull request is opened, and its report is posted as the pull request's first comment with how each finding was handled
@@ -25,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 - Standards annotations that did not match their property were removed or corrected: IMO0647 (generator production, energy) on `twGeneratorPowerMaxInKW`, IMO0788 (bunker tanker fuel temperature) on `twShaftGeneratorFuelTempInDegC`, IMO0617 (average propeller speed) on `twShaftSpeedMaxInRevPerMin`, IMO0790 (bunker barge pumping rate) on `twFuelConsumptionRateInMTPerHr`; `dcterms:source` of `twShaftTorqueMaxInKnm` is now an IRI
-- `twEMPowerInMWh`, `twOSPPowerInKWh` and `twAMMCELLPowerCapacityInKWh` are no longer sub-properties of `twPowerMaxInKW`, whose unit they did not share; each has its own `xsd:double` range
+- `twEMPowerInMWh`, `twOSPPowerInKWh` and `twAMMCELLPowerCapacityInKWh` (renamed in this release, see Changed) are no longer sub-properties of `twPowerMaxInKW`, whose unit they did not share; each has its own `xsd:double` range
 - `scripts/requirements.txt` lists `openpyxl`, needed by `extract_imo_compendium.py`; the development tools are listed once, in `[dependency-groups]` of `pyproject.toml`
 
 ## [0.1.3] - 2026-11-23
