@@ -40,8 +40,9 @@ td:TestFleet a :Fleet ;
 
 # =============================================================================
 # Fuel named individuals for test data
-# (HFO, MGO, MDO are not yet defined as named individuals in the ontology;
-#  they are provided here as test instances only.)
+# (Separate from the ontology's :HFO, :MGO and :MDO: these test individuals
+#  carry synthetic LHV, sulphur and emission-factor values the ontology's
+#  fuels don't have.)
 # =============================================================================
 
 td:HFO a :Fuel, owl:NamedIndividual ;
@@ -101,7 +102,7 @@ td:Vessel1MainEngine a :MainEngineSystem, :FourStroke, :DieselEngine, :EngineSys
 td:Vessel1Propeller a :PropellerSystem, :FPP ;
     rdfs:label "Vessel 1 Propeller (FPP)" ;
     ido:partOf td:Vessel1 ;
-    :twPropellerDiameterMm         "4800.0"^^xsd:double ;
+    :twPropellerDiameterInMm         "4800.0"^^xsd:double ;
     :twPropellerPitchDiameterRatio "0.72"^^xsd:double .
 
 # Gearbox
@@ -143,7 +144,7 @@ td:Vessel1Auxload a :AUXLOAD ;
 td:Vessel1OSP a :OSP ;
     rdfs:label "Vessel 1 On-Shore Power" ;
     ido:partOf td:Vessel1 ;
-    :twOSPPowerInKWh               "500.0"^^xsd:double ;
+    :twOSPPowerInKW               "500.0"^^xsd:double ;
     :twOSPTimeInHours              "10.0"^^xsd:double .
 
 # SCR (NOx reduction)
@@ -211,7 +212,7 @@ td:Vessel2MainEngine a :MainEngineSystem, :TwoStroke, :DieselEngine, :EngineSyst
 td:Vessel2Propeller a :PropellerSystem, :FPP ;
     rdfs:label "Vessel 2 Propeller (FPP)" ;
     ido:partOf td:Vessel2 ;
-    :twPropellerDiameterMm         "6200.0"^^xsd:double ;
+    :twPropellerDiameterInMm         "6200.0"^^xsd:double ;
     :twPropellerPitchDiameterRatio "0.68"^^xsd:double .
 
 # Auxiliary Engine — connected to PMS
@@ -315,7 +316,7 @@ td:Vessel3GenSet2 a :GenSetSystem, :FourStroke, :DieselEngine, :EngineSystem ;
 td:Vessel3Propeller a :PropellerSystem, :CPP ;
     rdfs:label "Vessel 3 Propeller (CPP)" ;
     ido:partOf td:Vessel3 ;
-    :twPropellerDiameterMm         "4200.0"^^xsd:double ;
+    :twPropellerDiameterInMm         "4200.0"^^xsd:double ;
     :twPropellerPitchDiameterRatio "0.80"^^xsd:double ;
     :twPropellerPitchMaxInPercentage "100.0"^^xsd:double .
 
@@ -324,8 +325,26 @@ td:Vessel3FreqConverter a :FrequencyConverterSystem ;
     rdfs:label "Vessel 3 Frequency Converter" ;
     ido:partOf td:Vessel3 ;
     ido:connectedTo td:Vessel3Pms ;
+    :twFCPowerInMW     "4.0"^^xsd:double ;
     :twFCVoltageInVolts "690.0"^^xsd:double ;
     :twFCFrequencyInHz  "60.0"^^xsd:double .
+
+# Ammonia fuel cell — connected to PMS
+td:Vessel3FuelCell a :FuelCellSystem ;
+    rdfs:label "Vessel 3 Ammonia Fuel Cell" ;
+    ido:partOf td:Vessel3 ;
+    ido:connectedTo td:Vessel3Pms ;
+    :consume :AMM ;
+    :twAMMCELLPowerInKW "1000.0"^^xsd:double .
+
+# Electric Motor — supplied by the frequency converter
+td:Vessel3Motor a :ElectricMotorSystem ;
+    rdfs:label "Vessel 3 Electric Motor" ;
+    ido:partOf td:Vessel3 ;
+    ido:connectedTo td:Vessel3FreqConverter ;
+    :twEMPowerInMW     "4.0"^^xsd:double ;
+    :twEMVoltageInVolts "690.0"^^xsd:double ;
+    :twEMFrequencyInHz  "60.0"^^xsd:double .
 
 # Energy Storage System (battery) — connected to PMS
 td:Vessel3ESS a :EnergyStorageSystem ;

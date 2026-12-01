@@ -56,15 +56,18 @@ After implementation:
 - list modified files
 - stop
 
-Before a pull request is approved, run the `pr-reviewer` agent (`.claude/agents/pr-reviewer.md`, on Fable) on it and fix or answer its findings. Checks: `docs/review-guidelines.md`.
+Before opening a pull request, run the `pr-reviewer` agent (`.claude/agents/pr-reviewer.md`, on Fable) on the branch and fix or answer its findings. When opening the pull request, post its report as the first comment, with a status line and how each finding was handled. Checks and procedure: `docs/review-guidelines.md`.
 
 ---
 
 ## Branches
 
-- `develop` is the default branch. Work on a feature branch from `develop` and open PRs into `develop`.
+- `develop` is the default branch. Work on a feature branch from `develop` (`feature/`, `fix/`, `docs/`, `refactor/` or `chore/`) and open PRs into `develop`.
+- **Never push or merge without explicit approval from a person,** given for that specific change, and never commit on `develop` or `main`. On a work branch an agent may make a plain `git commit` without asking when the commit is small and within the task, stages only its own files, leaves the rest of the working tree alone, touches no protected path and deletes nothing. Protected: CI, hooks, agent configuration, dependencies, secrets, and the paths in `.claude/commit-guard-protected.txt` (the rules, the model and its local copies of external vocabularies, the shapes, the scripts, the checks' own tests and the repository rules test, the licence files). A hook (`.claude/hooks/commit-guard.sh`, needs `jq`) checks the mechanical conditions (everything staged, no ignored file, no protected path, no deletion) and leaves anything else (`-a`, `-F`, `--amend`, `--no-verify`, a heredoc message) to a person; whether a commit is small and within the task stays the agent's duty. Its refusal on `develop` and `main` is best effort: it catches the plain forms of `git commit`. Staging files and proposing a commit message is always fine. An approval covers only the changes shown at the time.
+- **Commits are authored by the person running the session.** The agent is a co-author in the trailer (`Co-Authored-By`), and never sets its own author or committer.
 - `main` only receives release PRs from `develop` (merge commit, not squash), approved by the maintainer.
-- Releases: bump the version (see Common Pitfalls 10) and `CHANGELOG.md` on `develop` before the release PR; tag `vX.Y.Z` on `main` after merging. The tag triggers `deploy.yml`.
+- Releases: bump the version (see Common Pitfalls 10) and `CHANGELOG.md` on `develop` before the release PR; tag `vX.Y.Z` on `main` after merging: an annotated tag ("Version X.Y.Z" and one short paragraph), no GitHub release. The tag triggers `deploy.yml`.
+- Versioning (from 0.2.0): Semantic Versioning, independent of `twinship-data-pipeline` (the numbers don't move together). Before 1.0, breaking or added terms, modules, individuals, restrictions or shapes raise the minor version; fixes to labels, comments, docs or a shape raise the patch version, but a fix that changes what data is valid counts as breaking. From 1.0, breaking changes raise the major version.
 
 ---
 
@@ -261,7 +264,7 @@ uv run ruff check scripts tests
 uv run black --check scripts tests    # line-length 100
 ```
 
-CI (`.github/workflows/ci.yml`, job `lint-and-test`) runs ruff, black, `reuse lint`, the module merge and `pytest` on PRs to `develop` and `main`. `tests/test_repository_rules.py` enforces no `rdfs:domain` in `model/` and the version sync below.
+CI (`.github/workflows/ci.yml`, job `lint-and-test`) runs ruff, black, `reuse lint`, the module merge and `pytest` on PRs to `develop` and `main`. A second workflow, `.github/workflows/secret-scan.yml` (job `gitleaks`), scans the commits of each pull request into `develop` for secrets; it is advisory, not a required check. `tests/test_repository_rules.py` enforces no `rdfs:domain` in `model/` and the version sync below.
 
 Full build:
 
@@ -367,7 +370,7 @@ Never manually edit generated files in:
    - `.env` at repo root sets `PYTHONUTF8=1` — `uv run` loads it automatically.
    - All Python file I/O uses explicit `encoding='utf-8'` — never use bare `open(path)`.
    - WIDOCO Java is invoked with `-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8`.
-10. **Version synchronization** — all version numbers must stay in sync (currently `0.1.3`): `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, `STATISTICS.md`, `model/README.md`, `model/catalog-v001.xml`, all `model/*.ttl` and `model/modules/*.ttl`, `shapes/twinship-shapes.ttl`, `scripts/generate_website.sh`.
+10. **Version synchronization** — all version numbers must stay in sync (currently `0.2.0`): `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, `STATISTICS.md`, `model/README.md`, `model/catalog-v001.xml`, all `model/*.ttl` and `model/modules/*.ttl`, `shapes/twinship-shapes.ttl`, `scripts/generate_website.sh`.
 
 ---
 

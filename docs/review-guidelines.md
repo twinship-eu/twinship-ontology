@@ -1,15 +1,30 @@
 # Review guidelines
 
-What a review of a pull request checks before it is approved. The guidelines are for everyone who reviews: a person, the reviewer agent ([`.claude/agents/pr-reviewer.md`](../.claude/agents/pr-reviewer.md)) or another agent. Authors can use them to check their own work first. The procedure is in [CONTRIBUTING.md](../CONTRIBUTING.md#review); the rules themselves are in [CLAUDE.md](../CLAUDE.md).
+What a review of a pull request checks before it is approved. The guidelines are for everyone who reviews: a person, the reviewer agent ([`.claude/agents/pr-reviewer.md`](../.claude/agents/pr-reviewer.md)) or another agent. Authors can use them to check their own work first. The procedure is below and, in short, in [CONTRIBUTING.md](../CONTRIBUTING.md#review); the rules themselves are in [CLAUDE.md](../CLAUDE.md).
+
+## Procedure
+
+- **The reviewer agent:** a Claude Code session runs the reviewer agent on every branch before it opens the pull request, for example by asking Claude Code to "run the pr-reviewer agent on branch <name>". It reads the change and reports findings; a hook (`.claude/hooks/readonly-bash.sh`, which needs `jq`) allows it only commands that read. It runs on Claude Fable (`model: fable`, an alias that follows the current version), usually a different model from the one that wrote the change; if the author used the same model, say so in the pull request.
+- **The author fixes what holds up** before opening the pull request, and answers the rest.
+- **The review is posted** as the first comment on the pull request, once it is opened. The comment starts with a status line that counts the findings and how they were handled, for example *7 findings (2 must fix, 4 should fix, 1 for a maintainer): 6 fixed, 1 answered; no decision open*, or says which decisions are open. Then comes the reviewer's report, unchanged, except that anything it quotes that may not be in the repository (see the confidentiality rules below) is replaced with a description, for example "a real project name". Under each finding, a line says how it was handled: fixed in which commit, answered, or left and why. A review without findings is posted too. The description gets one line: who reviewed, on which model, and that the report is in the comments. A re-review is a new comment, by delta and once: only when a fix resolves a must fix or changes logic, a script or the hook (the author's session checks other fixes against the diff); the agent gets the earlier report, the answers and the commit the earlier review read, and reports one line per earlier finding and new findings in the fix commits only. A third round only if the second finds a must fix, and a maintainer decides.
+- **Posting is part of opening the pull request:** a Claude Code session asked to open one also posts the review (`gh pr comment <number> --body-file <file>`). Without access, it gives the author the text to paste.
+- **Without Claude Code,** check your own pull request against these guidelines and ask the maintainer to run the reviewer agent and post its report before approving it.
+- The review is advisory: CI (`lint-and-test`) is the required check, and the maintainer approves.
 
 ## How to review
 
 - **Read the diff and the files around it,** not only the description. Check every claim against the change: a finding you haven't verified is a question, not a finding.
-- **Report what is wrong or missing,** each finding with its file and line, what is wrong, why it matters (a concrete case where it goes wrong), and a fix where one is clear.
+- **Report what is wrong or missing, briefly.** A finding is at most three lines: file and line, what is wrong, the fix. Add why it matters only when it is not obvious, in one sentence.
+- **Check that the right checks were run:** CONTRIBUTING's table, by what changed, against the description and CI; before the pull request exists, a check CI runs is left to CI.
+- **Scale to the change:** documentation only gets a light review (facts, links, consistency with the code, at most three findings); code, the model, scripts, CI, hooks and data get the full review.
+- **Number the findings continuously across the groups,** so each is answered by one number.
+- **Read in full where a change needs context,** for example the whole class when a restriction changes.
 - **Rank the findings:**
   - **must fix:** a wrong model, a broken rule below, a missing piece the pull request needs;
   - **should fix:** a real problem, but not blocking;
-  - **question:** something to clarify.
+  - **for a maintainer:** a question to clarify, or a choice that the requirements and decisions don't settle, with the options.
+- **At most ten findings.** If more qualify, give the ten most serious and end with "N further minor findings, on request". Merge findings with one cause.
+- **No praise, no summary of the change.** A typical report is under 300 words; a clean one is two lines.
 - **Leave out taste.** Wording and style only count where a rule below says so.
 - **"No findings" is a valid result.** Don't pad the review.
 
@@ -42,7 +57,9 @@ The `lint-and-test` workflow fails on these, so a review only needs to look at t
 - **Naming:** classes PascalCase (`TwinShip…` for foundation classes, acronyms in capitals), object properties lowerCamelCase, data properties `tw` + UpperCamelCase + unit suffix (none for dimensionless values, counts, identifiers and dates); labels in sentence case.
 - **Unknown values** are omitted; never `-1` or another sentinel, also not in examples or shapes.
 - **Module boundaries:** each term is in the module `CLAUDE.md` gives it; vessel- or engine-specific individuals (engine modes, speed bins, draft and trim modes) are instance data, not part of the shared modules. No obsolete module is created or referenced.
-- **VesselAI:** never imported, no `owl:equivalentClass` or `skos:closeMatch`; only `rdfs:seeAlso` or `skos:relatedMatch`.
+- **Top ontology:** a new class is placed under an IDO class or a `TwinShip…` foundation class, and the description says which and why. A class with no such parent is a finding.
+- **IDO is the only upper ontology:** no import of, and no `owl:equivalentClass` or `skos:closeMatch` to, a source on another foundation (DUL/DOLCE as in VesselAI, BFO or similar); only `rdfs:seeAlso` or `skos:relatedMatch`. VesselAI is never imported.
+- **Loosened checks:** a change to the allow-lists in `tests/test_repository_rules.py`, or to the local simplified copy of IDO under `model/external/`, is called out in the description and argued: it loosens a check or changes the upper ontology.
 - **SHACL shapes** (`shapes/`) cover new properties where their siblings have shapes, and stay outside the ontology's imports.
 
 ### 4. Standards traceability

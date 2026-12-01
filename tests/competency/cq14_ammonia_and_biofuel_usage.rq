@@ -10,7 +10,7 @@ PREFIX owl:      <http://www.w3.org/2002/07/owl#>
 PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 
 # STRICT
-SELECT ?fuel ?fuelLabel ?lhvKJPerKg ?engine ?powerCapacityKWh
+SELECT ?fuel ?fuelLabel ?lhvKJPerKg ?engine ?powerKW
 WHERE {
   VALUES ?fuel { :AMM :BF }
   ?fuel a :Fuel .
@@ -19,7 +19,7 @@ WHERE {
   OPTIONAL {
     ?engine :consume ?fuel ;
             a :FuelCellSystem ;
-            :twAMMCELLPowerCapacityInKWh ?powerCapacityKWh .
+            :twAMMCELLPowerInKW ?powerKW .
   }
 }
 ORDER BY ?fuel

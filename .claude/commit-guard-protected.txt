@@ -1,0 +1,24 @@
+# Paths a person commits, not an agent (see CLAUDE.md, Branches).
+# The rules and what the checks run
+CLAUDE.md
+CONTRIBUTING.md
+docs/review-guidelines.md
+pyproject.toml
+REUSE.toml
+tests/test_repository_rules.py
+# The model: modules, local copies of external vocabularies, shapes
+model/*.ttl
+model/modules/*
+model/external/*
+model/vocabularies/*
+model/catalog-v001.xml
+shapes/*
+# Licences and citation
+LICENSE*
+LICENSES/*
+CITATION.cff
+# The checks' own code and the scripts the build runs
+scripts/*
+tests/conftest.py
+tests/test_commit_guard.*
+tests/test_review_hook.py
