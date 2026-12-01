@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- Releases: each tag also gets a GitHub release with the tag's text, so releases can be archived (`CLAUDE.md`)
+
 ## [0.2.0] - 2026-12-01
 
 ### Added
