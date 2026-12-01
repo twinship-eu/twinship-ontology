@@ -187,15 +187,34 @@ def load_config(path: Path) -> tuple[dict, list[Figure]]:
         raise SystemExit("generate_drawio.py needs Python 3.11 or later (tomllib).")
     with open(path, "rb") as f:
         cfg = tomllib.load(f)
+    unknown = sorted(set(cfg) - {"defaults", "module_descriptions", "figure"})
+    if unknown or not cfg.get("figure"):
+        raise SystemExit(f"{path}: unknown tables {unknown} or no [[figure]] entries")
     defaults = cfg.get("defaults", {})
-    figures = []
-    for entry in cfg.get("figure", []):
+    modules = {p.stem for p in Path(MODULE_DIR).glob("*.ttl")}
+    figures, names = [], set()
+    for entry in cfg["figure"]:
         merged = {**defaults, **entry}
+        name = entry.get("name", "?")
         unknown = sorted(k for k in merged if k not in Figure.__dataclass_fields__)
         if unknown:
-            name = entry.get("name", "?")
             raise SystemExit(f"{path}: unknown keys for figure {name!r}: {unknown}")
-        figures.append(Figure(**merged))
+        fig = Figure(**merged)
+        problems = []
+        if fig.kind not in ("module", "overview", "modules"):
+            problems.append(f"kind {fig.kind!r}")
+        if fig.props not in ("none", "count", "few", "all"):
+            problems.append(f"props {fig.props!r}")
+        if fig.kind == "module" and fig.module not in modules:
+            problems.append(f"module {fig.module!r}")
+        if fig.rankdir not in ("TB", "LR", "auto"):
+            problems.append(f"rankdir {fig.rankdir!r}")
+        if fig.name in names:
+            problems.append("duplicate name")
+        if problems:
+            raise SystemExit(f"{path}: figure {name!r}: invalid {', '.join(problems)}")
+        names.add(fig.name)
+        figures.append(fig)
     return cfg, figures
 
 

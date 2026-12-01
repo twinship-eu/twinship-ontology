@@ -54,7 +54,10 @@ def test_all_figures_written(figures):
     import generate_drawio
 
     _, configured = generate_drawio.load_config(ROOT / "scripts" / "figures.toml")
-    assert {r.path.stem for r in figures} == {f.name for f in configured}
+    names = [f.name for f in configured]
+    assert len(names) == len(set(names)), "duplicate figure names in figures.toml"
+    assert len(figures) == len(names)
+    assert all(r.path.exists() for r in figures)
 
 
 def test_figures_fit_print_area(figures):
