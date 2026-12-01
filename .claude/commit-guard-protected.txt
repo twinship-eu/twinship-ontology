@@ -17,3 +17,8 @@ shapes/*
 LICENSE*
 LICENSES/*
 CITATION.cff
+# The checks' own code and the scripts the build runs
+scripts/*
+tests/conftest.py
+tests/test_commit_guard.*
+tests/test_review_hook.py

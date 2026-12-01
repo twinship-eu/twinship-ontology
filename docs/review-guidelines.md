@@ -15,7 +15,7 @@ What a review of a pull request checks before it is approved. The guidelines are
 
 - **Read the diff and the files around it,** not only the description. Check every claim against the change: a finding you haven't verified is a question, not a finding.
 - **Report what is wrong or missing, briefly.** A finding is at most three lines: file and line, what is wrong, the fix. Add why it matters only when it is not obvious, in one sentence.
-- **Check that the right checks were run:** CONTRIBUTING's table, by what changed, against the description and CI; before the pull request exists, a heavy check CI runs is left to CI.
+- **Check that the right checks were run:** CONTRIBUTING's table, by what changed, against the description and CI; before the pull request exists, a check CI runs is left to CI.
 - **Scale to the change:** documentation only gets a light review (facts, links, consistency with the code, at most three findings); code, the model, scripts, CI, hooks and data get the full review.
 - **Number the findings continuously across the groups,** so each is answered by one number.
 - **Read in full where a change needs context,** for example the whole class when a restriction changes.
