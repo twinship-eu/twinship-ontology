@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fuel individuals `:HFO` (Heavy fuel oil), `:MDO` (Marine diesel oil) and `:MGO` (Marine gas oil), so data can refer to them without declaring them itself
 
 ### Changed
+- **Breaking:** seven datatype properties renamed to the `In<unit>` suffix convention: `twSamplingIntervalMinutes` → `twSamplingIntervalInMinutes`, `twStateDurationHours` → `twStateDurationInHours`, `twVoyageDurationHours` → `twVoyageDurationInHours`, `twFuelDensityGrav15DegCKgPerLitre` → `twFuelDensityAt15DegCInKgPerLitre`, `twPropellerDiameterMm` → `twPropellerDiameterInMm`, `twPropellerSkewAngleDegree` → `twPropellerSkewAngleInDegrees`, `twRudderAngleDegree` → `twRudderAngleInDegrees`; shapes, CQ-07 and the test data follow
+- **Breaking:** `twFuelVolLitrePerHr` and its six sub-properties (boiler, bow and stern thruster, composite exhaust gas boiler, emergency diesel generator, shaft generator) renamed to `…FuelVolInLitrePerHr`
+- **Breaking:** electric motors and frequency converters have their own properties: `ElectricMotorSystem` uses `twEMPowerInMWh`, `twEMVoltageInVolts` and `twEMFrequencyInHz` (two new), `FrequencyConverterSystem` uses `twFCPowerInMWh` (new), `twFCVoltageInVolts` and `twFCFrequencyInHz`; the electric-propulsion shapes allow at most one `xsd:double` value for each of the six
+- Every TwinShip datatype property declares its own `rdfs:range`; 87 had inherited it from their parent property (same datatypes)
 - Paper figures: `scripts/generate_drawio.py` lays out the module diagrams with Graphviz, and `scripts/figures.toml` sets what each figure shows; the vessel figure is split into `vessel-systems` and `vessel-topology`, and `scripts/generate_figures.sh` exports them to PDF. Needs Graphviz and the draw.io desktop app.
 - Pull-request review: the reviewer agent runs on the branch before the pull request is opened, and its report is posted as the pull request's first comment with how each finding was handled
 - Pull-request review reports are short (findings of at most three lines, at most ten), the status line counts the findings and how they were handled, and a hook (`.claude/hooks/readonly-bash.sh`) limits the reviewer agent to commands that read.
@@ -18,7 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Agents: a commit guard (`.claude/hooks/commit-guard.sh`) lets a plain commit on a work branch through only when the mechanical conditions hold; CONTRIBUTING has a table of checks by change type, and the reviewer checks IDO and restriction-based modelling
 
 ### Fixed
-- `twEMPowerInMWh`, `twOSPPowerInKWh` and `twAMMCELLPowerCapacityInKWh` are no longer sub-properties of `twPowerMaxInKW`: their values are energy in MWh or kWh, which inference would have returned as power in kW. Each now has its own `xsd:double` range; their comments say they hold energy, and the `EM`/`FC` comments say they are used for both electric motors and frequency converters
+- Standards annotations that did not match their property were removed or corrected: IMO0647 (generator production, energy) on `twGeneratorPowerMaxInKW`, IMO0788 (bunker tanker fuel temperature) on `twShaftGeneratorFuelTempInDegC`, IMO0617 (average propeller speed) on `twShaftSpeedMaxInRevPerMin`; `dcterms:source` of `twShaftTorqueMaxInKnm` is now an IRI
+- `twEMPowerInMWh`, `twOSPPowerInKWh` and `twAMMCELLPowerCapacityInKWh` are no longer sub-properties of `twPowerMaxInKW`: their values are energy in MWh or kWh, which inference would have returned as power in kW. Each now has its own `xsd:double` range; their comments say they hold energy
 - `scripts/requirements.txt` lists `openpyxl`, needed by `extract_imo_compendium.py`; the development tools are listed once, in `[dependency-groups]` of `pyproject.toml`
 
 ## [0.1.3] - 2026-11-23

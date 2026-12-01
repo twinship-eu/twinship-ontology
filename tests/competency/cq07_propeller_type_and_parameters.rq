@@ -16,7 +16,7 @@ WHERE {
   ?propeller ido:partOf ?vessel ;
              a ?propellerType .
   VALUES ?propellerType { :FPP :CPP }
-  OPTIONAL { ?propeller :twPropellerDiameterMm          ?diameterMm     }
+  OPTIONAL { ?propeller :twPropellerDiameterInMm          ?diameterMm     }
   OPTIONAL { ?propeller :twPropellerPitchDiameterRatio  ?pitchDiamRatio }
   OPTIONAL { ?propeller :twPropellerBlades              ?blades         }
   OPTIONAL { ?propeller :twPropellerEfficiency          ?efficiency     }
