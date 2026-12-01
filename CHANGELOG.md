@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fuel individuals `:HFO` (Heavy fuel oil), `:MDO` (Marine diesel oil) and `:MGO` (Marine gas oil), so data can refer to them without declaring them itself
 
 ### Changed
+- Paper figures: `scripts/generate_drawio.py` lays out the module diagrams with Graphviz, and `scripts/figures.toml` sets what each figure shows; the vessel figure is split into `vessel-systems` and `vessel-topology`, and `scripts/generate_figures.sh` exports them to PDF. Needs Graphviz and the draw.io desktop app.
 - Pull-request review: the reviewer agent runs on the branch before the pull request is opened, and its report is posted as the pull request's first comment with how each finding was handled
 - Pull-request review reports are short (findings of at most three lines, at most ten), the status line counts the findings and how they were handled, and a hook (`.claude/hooks/readonly-bash.sh`) limits the reviewer agent to commands that read.
 - Pull-request review: a re-review covers only the fix commits, once; the read-only hook is stricter and tested (`tests/test_review_hook.py`)

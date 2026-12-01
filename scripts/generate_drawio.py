@@ -1,1027 +1,726 @@
 #!/usr/bin/env python3
 """
-generate_drawio.py — Generate Graffoo-style draw.io diagrams from TwinShip TTL modules.
+generate_drawio.py — Generate Graffoo-style draw.io diagrams of the TwinShip modules
+for the paper.
 
-Outputs (in --out-dir, default: diagrams/):
-  modules.drawio               — module dependency graph (imports, Figure 2 style)
-  overview.drawio              — essential classes with cross-module links (Figure 3 style)
-  vessel.drawio                — full vessel module diagram
-  operational-context.drawio
-  operational-modes.drawio
-  weather-conditions.drawio
-  statistics.drawio
+What each figure shows is set in scripts/figures.toml (classes, data properties,
+hidden edges). Graphviz (`dot`) computes the layout: box positions and edge routes,
+so boxes don't overlap and edges avoid crossing where it can. The result is written
+as editable .drawio files; scripts/generate_figures.sh exports them to PDF.
 
-All diagrams use A4 landscape canvas. Open in draw.io, tune layout, export to PDF/SVG.
+Requires the Graphviz `dot` program on the PATH (no Python dependency).
 
 Usage:
     uv run python scripts/generate_drawio.py
-    uv run python scripts/generate_drawio.py --out-dir diagrams
+    uv run python scripts/generate_drawio.py --out-dir diagrams --config scripts/figures.toml
 """
 
+from __future__ import annotations
+
 import argparse
+import fnmatch
 import html as _html
-from collections import defaultdict, deque
+import json
+import shutil
+import subprocess
+from collections import defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from rdflib import BNode, Graph, Namespace, RDF, RDFS, OWL, URIRef
+from rdflib import BNode, Graph, Literal, Namespace, OWL, RDF, RDFS, URIRef
 
-# ---------------------------------------------------------------------------
-# Namespaces
-# ---------------------------------------------------------------------------
+try:
+    import tomllib
+except ImportError:  # Python < 3.11
+    tomllib = None
 
 TW_NS = "https://twin-ship.eu/twinship#"
 TW = Namespace(TW_NS)
+MODULE_IRI = "https://twin-ship.eu/twinship/"
 
-MODULES: dict[str, str] = {
-    "vessel": "model/modules/vessel.ttl",
-    "operational-context": "model/modules/operational-context.ttl",
-    "operational-modes": "model/modules/operational-modes.ttl",
-    "weather-conditions": "model/modules/weather-conditions.ttl",
-    "statistics": "model/modules/statistics.ttl",
-}
-
-MOD_ORDER = [
-    "vessel",
-    "operational-context",
-    "operational-modes",
-    "weather-conditions",
-    "statistics",
-]
-
-# Import dependencies between domain modules (excluding base, which all import)
-MOD_DEPS: dict[str, list[str]] = {
-    "vessel": [],
-    "operational-modes": [],
-    "weather-conditions": [],
-    "operational-context": ["operational-modes", "weather-conditions"],
-    "statistics": ["operational-modes", "operational-context", "weather-conditions"],
-}
-
-# Module descriptions shown in the modules diagram
-MOD_DESC: dict[str, str] = {
-    "vessel": "Vessel systems, engines,\npropulsion, fuel, gearbox",
-    "operational-context": "Voyage, leg, port, route,\nprofiles, observations",
-    "operational-modes": "Operating states,\nengine/draft/trim modes",
-    "weather-conditions": "Weather, wind, wave\nand current conditions",
-    "statistics": "ML predictions, estimations,\nmodel cards (MCRO)",
-}
-
-# Maximum number of classes to show in per-module diagrams.
-# Modules already within this limit show all classes.
-# Larger modules are filtered to the most connected classes.
-MODULE_MAX_CLASSES: dict[str, int] = {
-    "vessel": 14,
-    "operational-context": 12,
-    "operational-modes": 10,  # only 5 classes — no filtering needed
-    "weather-conditions": 10,  # only 4 classes — no filtering needed
-    "statistics": 13,
-}
-DEFAULT_MAX_CLASSES = 12
-
-# For modules that declare properties but carry no self-restrictions, load
-# these extra files to discover inbound cross-module restrictions and render
-# their source classes as external boxes with labelled property arrows.
-CROSS_MODULE_CONTEXT: dict[str, list[str]] = {
-    "operational-modes": [
-        "model/modules/operational-context.ttl",
-        "model/modules/statistics.ttl",
-    ],
-}
-
-# Which consumer classes to show in the inbound arrows (None = show all).
-MODULE_INBOUND_FILTER: dict[str, set[str]] = {
-    "operational-modes": {"VoyageLeg", "Voyage", "Assumption"},
-}
-
-# Individuals are hidden by default; set True here to show them in a specific module.
-MODULE_SHOW_INDIVIDUALS: dict[str, bool] = {}
-
-# Semantic links that are important for the overview but not encoded as OWL
-# restrictions (e.g. because the modules don't import each other).
-# Shown as dashed arrows labelled with (†) in the overview diagram.
-MANUAL_LINKS: list[tuple[str, str, str]] = [
-    # (source_class_local_name, target_class_local_name, property_label)
-    ("VoyageLeg", "VesselSystem", "isForVessel†"),
-]
-
-# Fixed spatial positions for each module group in the overview diagram.
-# Values are (x, y) top-left corner of the group's class cluster.
-# Designed for A4 landscape so VoyageLeg sits at the centre.
-OVERVIEW_GROUP_POS: dict[str, tuple[int, int]] = {
-    "operational-modes": (180, 50),
-    "weather-conditions": (720, 50),
-    "vessel": (30, 310),
-    "operational-context": (400, 270),
-    "statistics": (640, 460),
-}
+BASE_FILE = "model/twinship-base.ttl"
+CORE_FILE = "model/twinship-core.ttl"
+MODULE_DIR = "model/modules"
+IDO_FILE = "model/external/IDO_20240503.ttl"
 
 # ---------------------------------------------------------------------------
-# Graffoo colours
+# Graffoo colours (fill, stroke) per module
 # ---------------------------------------------------------------------------
 
-CLR_CLASS = "#FFFF88"  # yellow — OWL class (default, overridden in overview)
-CLR_EXTERNAL = "#F5F5F5"  # grey   — class from another module
-CLR_INDIV = "#FFFF88"  # yellow — named individual (ellipse)
-CLR_BASE = "#E8E8E8"  # light grey — twinship-base box in modules diagram
-CLR_CORE = "#D4D4D4"  # darker grey — twinship-core box in modules diagram (entry point)
-
-MOD_CLR: dict[str, tuple[str, str]] = {  # (fill, stroke)
+MOD_CLR: dict[str, tuple[str, str]] = {
     "vessel": ("#DAE8FC", "#6C8EBF"),
     "operational-context": ("#D5E8D4", "#82B366"),
-    "operational-modes": ("#FFE6CC", "#D6B656"),
+    "operational-modes": ("#FFE6CC", "#D79B00"),
     "weather-conditions": ("#E1D5E7", "#9673A6"),
-    "statistics": ("#FFF2CC", "#B85450"),
+    "statistics": ("#FFF2CC", "#D6B656"),
+    "base": ("#F5F5F5", "#666666"),
+    "core": ("#D4D4D4", "#333333"),
 }
+CLR_EXTERNAL = ("#F5F5F5", "#666666")
 
 # ---------------------------------------------------------------------------
-# A4 landscape canvas
+# Text metrics (px); draw.io px ≈ PDF pt
 # ---------------------------------------------------------------------------
 
-A4_W = 1123  # A4 landscape width in pixels at 96 dpi
-A4_H = 794
+FONT_NAME = 12  # class names
+FONT_PROP = 11  # data properties, edge labels, module descriptions
+CHAR_W_NAME = 7.4  # average bold Helvetica width at 12 px
+CHAR_W_PROP = 6.1  # average Helvetica width at 11 px
+LINE_H_NAME = 18
+LINE_H_PROP = 14
+BOX_PAD_X = 10
+BOX_PAD_Y = 6
+MARGIN = 10
 
 # ---------------------------------------------------------------------------
-# Layout constants
-# ---------------------------------------------------------------------------
-
-CLS_W_MIN = 180
-CLS_H_BASE = 40
-CLS_H_PROP = 16  # extra height per data property line
-COL_GAP = 220  # horizontal spacing between class columns
-LEVEL_GAP = 90  # vertical spacing between hierarchy levels
-ROW_GAP = 16  # spacing between classes on the same level
-CONT_PAD = 40  # padding inside module containers
-MARGIN = 30  # canvas margin
-
-# ---------------------------------------------------------------------------
-# Data model
-# ---------------------------------------------------------------------------
-
-
-class ModuleData:
-    def __init__(self) -> None:
-        self.classes: set[URIRef] = set()
-        self.subclass_pairs: list[tuple[URIRef, URIRef]] = []  # (child, parent) same-module
-        self.ext_subclass_pairs: list[tuple[URIRef, URIRef]] = []  # (child, ext_parent)
-        self.obj_props: list[tuple[str, URIRef, URIRef]] = []  # (name, src, tgt)
-        self.data_props_by_cls: dict[URIRef, list[tuple[str, str]]] = defaultdict(list)
-        self.individuals: list[tuple[URIRef, URIRef]] = []  # (ind, class)
-
-
-# ---------------------------------------------------------------------------
-# Parsing
+# Ontology data
 # ---------------------------------------------------------------------------
 
 
 def _local(uri: URIRef) -> str:
     s = str(uri)
-    return s.split("#")[-1] if "#" in s else s.split("/")[-1]
+    return s.split("#")[-1] if "#" in s else s.rstrip("/").split("/")[-1]
 
 
-def _cls_width(name: str) -> int:
-    return max(CLS_W_MIN, len(name) * 9)
+@dataclass
+class Ontology:
+    """Classes, restrictions and imports of the TwinShip modules."""
 
-
-def parse_module(path: str, global_obj_props: frozenset[URIRef] = frozenset()) -> ModuleData:
-    g = Graph()
-    g.parse(path, format="turtle")
-    md = ModuleData()
-
-    tw_classes = {c for c in g.subjects(RDF.type, OWL.Class) if str(c).startswith(TW_NS)}
-    md.classes = tw_classes
-
-    # Subclass pairs — TW→TW named classes only (skip blank-node restrictions)
-    for child, parent in g.subject_objects(RDFS.subClassOf):
-        if isinstance(parent, BNode):
-            continue
-        if child in tw_classes and parent in tw_classes:
-            md.subclass_pairs.append((child, parent))
-        elif child in tw_classes and str(parent).startswith(TW_NS):
-            md.ext_subclass_pairs.append((child, parent))
-
-    # Merge locally-declared properties with the global registry so that
-    # cross-module restrictions (where the property lives in an imported
-    # module) are still classified correctly.
-    local_obj_props = frozenset(g.subjects(RDF.type, OWL.ObjectProperty))
-    local_data_props = frozenset(g.subjects(RDF.type, OWL.DatatypeProperty))
-    all_obj_props = local_obj_props | global_obj_props
-
-    seen_obj: set[tuple[str, URIRef, URIRef]] = set()
-    for cls in tw_classes:
-        for restr in g.objects(cls, RDFS.subClassOf):
-            if not isinstance(restr, BNode):
-                continue
-            on_prop = g.value(restr, OWL.onProperty)
-            val_from = g.value(restr, OWL.someValuesFrom) or g.value(restr, OWL.allValuesFrom)
-            if not (on_prop and val_from) or isinstance(val_from, BNode):
-                continue
-
-            is_data = on_prop in local_data_props
-            is_obj = on_prop in all_obj_props
-
-            if is_data:
-                xsd_t = _local(val_from)
-                entry = (_local(on_prop), xsd_t)
-                if entry not in md.data_props_by_cls[cls]:
-                    md.data_props_by_cls[cls].append(entry)
-            elif is_obj:
-                triple = (_local(on_prop), cls, val_from)
-                if triple not in seen_obj:
-                    seen_obj.add(triple)
-                    md.obj_props.append(triple)
-
-    # Named individuals: typed as an owl:NamedIndividual, or typed as a TW class
-    for ind in g.subjects(RDF.type, OWL.NamedIndividual):
-        if not str(ind).startswith(TW_NS):
-            continue
-        for cls in g.objects(ind, RDF.type):
-            if cls in tw_classes:
-                md.individuals.append((ind, cls))
-                break
-        else:
-            md.individuals.append((ind, URIRef(TW_NS + "Thing")))
-
-    # Also pick up individuals typed directly as a TW class (no owl:NamedIndividual declaration)
-    for cls in tw_classes:
-        for ind in g.subjects(RDF.type, cls):
-            if (
-                not str(ind).startswith(TW_NS)
-                or isinstance(ind, BNode)
-                or (ind, RDF.type, OWL.Class) in g
-            ):
-                continue
-            entry = (ind, cls)
-            if entry not in md.individuals:
-                md.individuals.append(entry)
-
-    return md
-
-
-# ---------------------------------------------------------------------------
-# Central class selection for per-module diagrams
-# ---------------------------------------------------------------------------
-
-
-def select_central_classes(
-    classes: set[URIRef],
-    subclass_pairs: list[tuple[URIRef, URIRef]],
-    obj_props: list[tuple[str, URIRef, URIRef]],
-    individuals: list[tuple[URIRef, URIRef]],
-    max_classes: int,
-) -> set[URIRef]:
-    """Return the most connected subset of classes, up to max_classes."""
-    if len(classes) <= max_classes:
-        return set(classes)
-
-    from collections import defaultdict
-
-    scores: dict[URIRef, int] = {c: 0 for c in classes}
-    tw_parents: set[URIRef] = {child for child, _ in subclass_pairs}
-    tw_children: dict[URIRef, int] = defaultdict(int)
-    for child, parent in subclass_pairs:
-        tw_children[parent] += 1
-
-    prop_sources: set[URIRef] = {src for _, src, _ in obj_props if src in classes}
-    prop_targets: set[URIRef] = {tgt for _, _, tgt in obj_props if tgt in classes}
-    ind_classes: set[URIRef] = {cls for _, cls in individuals if cls in classes}
-
-    for cls in classes:
-        if cls not in tw_parents:  # root class
-            scores[cls] += 4
-        scores[cls] += tw_children[cls]  # has named subclasses
-        if cls in prop_sources:
-            scores[cls] += 3  # initiates object property
-        if cls in prop_targets:
-            scores[cls] += 3  # is target of object property
-        if cls in ind_classes:
-            scores[cls] += 2  # has named individuals
-
-    return set(sorted(classes, key=lambda c: scores[c], reverse=True)[:max_classes])
-
-
-# ---------------------------------------------------------------------------
-# Layout
-# ---------------------------------------------------------------------------
-
-
-def _compute_layout(
-    classes: set[URIRef],
-    subclass_pairs: list[tuple[URIRef, URIRef]],
-    data_props_by_cls: dict[URIRef, list],
-) -> dict[URIRef, tuple[int, int, int, int]]:
-    """Return {class_uri: (x, y, w, h)} using a top-down level layout."""
-
-    children: dict[URIRef, list[URIRef]] = defaultdict(list)
-    tw_parents: dict[URIRef, set[URIRef]] = defaultdict(set)
-
-    for child, parent in subclass_pairs:
-        children[parent].append(child)
-        tw_parents[child].add(parent)
-
-    roots = sorted(
-        [c for c in classes if not (tw_parents[c] & classes)],
-        key=_local,
+    cls_module: dict[URIRef, str] = field(default_factory=dict)
+    subclass: list[tuple[URIRef, URIRef]] = field(default_factory=list)  # (child, parent)
+    obj_links: list[tuple[str, URIRef, URIRef]] = field(default_factory=list)  # (prop, s, t)
+    data_props: dict[URIRef, list[tuple[str, str]]] = field(
+        default_factory=lambda: defaultdict(list)
     )
+    imports: dict[str, list[str]] = field(default_factory=dict)  # module -> imported modules
+    descriptions: dict[str, str] = field(default_factory=dict)
 
-    # BFS — assign depth level to each class
-    levels: dict[URIRef, int] = {}
-    queue: deque[tuple[URIRef, int]] = deque((r, 0) for r in roots)
-    while queue:
-        cls, depth = queue.popleft()
-        if cls in levels:
+
+def _module_name(iri: str) -> str:
+    name = iri[len(MODULE_IRI) :] if iri.startswith(MODULE_IRI) else iri
+    return name.split("/")[0] or "base"
+
+
+def load_ontology() -> Ontology:
+    """Parse base, core and the domain modules (IDO only for its object properties)."""
+    files = {"base": BASE_FILE, "core": CORE_FILE}
+    for p in sorted(Path(MODULE_DIR).glob("*.ttl")):
+        files[p.stem] = str(p)
+
+    graphs = {name: Graph().parse(path, format="turtle") for name, path in files.items()}
+    obj_props: set[URIRef] = set()
+    data_props: set[URIRef] = set()
+    for g in [*graphs.values(), Graph().parse(IDO_FILE, format="turtle")]:
+        obj_props |= set(g.subjects(RDF.type, OWL.ObjectProperty))
+        data_props |= set(g.subjects(RDF.type, OWL.DatatypeProperty))
+
+    onto = Ontology()
+    for name, g in graphs.items():
+        imported = [_module_name(str(o)) for o in g.objects(None, OWL.imports)]
+        onto.imports[name] = sorted(m for m in imported if m in files and m != name)
+        for ont in g.subjects(RDF.type, OWL.Ontology):
+            desc = g.value(ont, RDFS.comment) or g.value(
+                ont, URIRef("http://purl.org/dc/terms/description")
+            )
+            if isinstance(desc, Literal):
+                onto.descriptions[name] = str(desc)
+        for c in g.subjects(RDF.type, OWL.Class):
+            if isinstance(c, URIRef) and str(c).startswith(TW_NS):
+                onto.cls_module.setdefault(c, name)
+
+    seen: set[tuple[str, URIRef, URIRef]] = set()
+    for g in graphs.values():
+        for child, parent in g.subject_objects(RDFS.subClassOf):
+            if isinstance(parent, URIRef) and str(child).startswith(TW_NS):
+                if str(parent).startswith(TW_NS) and (child, parent) not in onto.subclass:
+                    onto.subclass.append((child, parent))
+                continue
+            if not isinstance(parent, BNode):
+                continue
+            prop = g.value(parent, OWL.onProperty)
+            val = g.value(parent, OWL.someValuesFrom) or g.value(parent, OWL.allValuesFrom)
+            val = val or g.value(parent, OWL.onClass) or g.value(parent, OWL.onDataRange)
+            if prop is None or val is None or isinstance(val, BNode):
+                continue
+            if prop in data_props:
+                entry = (_local(prop), _local(val))
+                if entry not in onto.data_props[child]:
+                    onto.data_props[child].append(entry)
+            elif prop in obj_props:
+                key = (_local(prop), child, val)
+                if key not in seen:
+                    seen.add(key)
+                    onto.obj_links.append(key)
+    return onto
+
+
+# ---------------------------------------------------------------------------
+# Figure configuration
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Figure:
+    name: str
+    kind: str = "module"  # module | overview | modules
+    module: str = ""
+    classes: list[str] = field(default_factory=list)  # empty = all classes of the module
+    external: list[str] = field(default_factory=list)  # classes of other modules to show
+    show_parents: bool = True  # draw external superclasses (e.g. TwinShipQuality)
+    props: str = "few"  # none | count | few | all
+    max_props: int = 3
+    hide_edges: list[str] = field(default_factory=list)  # property name patterns
+    inbound: bool = False  # also draw links from `external` classes into the module
+    rankdir: str = "auto"  # TB | LR | auto (try both, keep the better fit)
+    nodesep: float = 0.2
+    ranksep: float = 0.35
+    width: int = 900  # print area (px): figure* is 174 mm wide, so 900 px prints 12 px at ~6.6 pt
+    height: int = 900
+    stagger: int = -1  # rows to spread wide fan-outs over (Graphviz unflatten -l); -1 = try 0, 2, 3
+    subclass_constraint: bool = True
+    link_constraint: bool = True
+
+
+def load_config(path: Path) -> tuple[dict, list[Figure]]:
+    if tomllib is None:
+        raise SystemExit("generate_drawio.py needs Python 3.11 or later (tomllib).")
+    with open(path, "rb") as f:
+        cfg = tomllib.load(f)
+    unknown = sorted(set(cfg) - {"defaults", "module_descriptions", "figure"})
+    if unknown or not cfg.get("figure"):
+        raise SystemExit(f"{path}: unknown tables {unknown} or no [[figure]] entries")
+    defaults = cfg.get("defaults", {})
+    modules = {p.stem for p in Path(MODULE_DIR).glob("*.ttl")}
+    figures, names = [], set()
+    for entry in cfg["figure"]:
+        merged = {**defaults, **entry}
+        name = entry.get("name", "?")
+        unknown = sorted(k for k in merged if k not in Figure.__dataclass_fields__)
+        if unknown:
+            raise SystemExit(f"{path}: unknown keys for figure {name!r}: {unknown}")
+        fig = Figure(**merged)
+        problems = []
+        if fig.kind not in ("module", "overview", "modules"):
+            problems.append(f"kind {fig.kind!r}")
+        if fig.props not in ("none", "count", "few", "all"):
+            problems.append(f"props {fig.props!r}")
+        if fig.kind == "module" and fig.module not in modules:
+            problems.append(f"module {fig.module!r}")
+        if fig.rankdir not in ("TB", "LR", "auto"):
+            problems.append(f"rankdir {fig.rankdir!r}")
+        if fig.name in names:
+            problems.append("duplicate name")
+        if problems:
+            raise SystemExit(f"{path}: figure {name!r}: invalid {', '.join(problems)}")
+        names.add(fig.name)
+        figures.append(fig)
+    return cfg, figures
+
+
+# ---------------------------------------------------------------------------
+# Diagram model
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Node:
+    id: str
+    title: str
+    lines: list[str]
+    fill: str
+    stroke: str
+    subtitle: str = ""
+    cluster: str = ""
+    w: float = 0
+    h: float = 0
+    x: float = 0
+    y: float = 0
+
+
+@dataclass
+class Edge:
+    src: str
+    tgt: str
+    label: str = ""
+    kind: str = "link"  # link | subclass | import
+    dashed: bool = False
+    both: bool = False  # the same property also runs back: one line, two arrowheads
+    points: list[tuple[float, float]] = field(default_factory=list)
+    label_pos: tuple[float, float] | None = None
+
+
+def _size(node: Node) -> None:
+    widths = [len(node.title) * CHAR_W_NAME]
+    widths += [len(line) * CHAR_W_PROP for line in node.lines]
+    if node.subtitle:
+        widths.append(len(node.subtitle) * CHAR_W_PROP)
+    node.w = round(max(widths) + 2 * BOX_PAD_X)
+    extra = len(node.lines) + (1 if node.subtitle else 0)
+    node.h = round(LINE_H_NAME + extra * LINE_H_PROP + 2 * BOX_PAD_Y)
+
+
+def _hidden(prop: str, patterns: list[str]) -> bool:
+    return any(fnmatch.fnmatchcase(prop, p) for p in patterns)
+
+
+def _prop_lines(fig: Figure, props: list[tuple[str, str]]) -> list[str]:
+    if fig.props == "none" or not props:
+        return []
+    props = sorted(props)
+    lines = [f"{p} : {t}" for p, t in props]
+    if fig.props == "count":
+        return [f"{len(lines)} data properties" if len(lines) > 1 else "1 data property"]
+    if fig.props == "few" and len(lines) > fig.max_props:
+        rest = len(lines) - fig.max_props
+        lines = lines[: fig.max_props] + [f"+{rest} more data properties"]
+    return lines
+
+
+def _link_edges(
+    links: list[tuple[str, URIRef, URIRef]],
+    nodes: dict[URIRef, Node],
+    onto: Ontology,
+    dash_cross: bool,
+) -> list[Edge]:
+    """One edge per pair and direction, labelled with all its properties.
+
+    A property that runs both ways between two classes is drawn once, with two
+    arrowheads; one-way properties between the same classes get their own edges.
+    """
+    props: dict[tuple[URIRef, URIRef], list[str]] = defaultdict(list)
+    for p, s, t in links:
+        if p not in props[(s, t)]:
+            props[(s, t)].append(p)
+    edges: list[Edge] = []
+    done: set[frozenset] = set()
+    for s, t in list(props):
+        pair = frozenset((s, t))
+        if pair in done:
             continue
-        levels[cls] = depth
-        for child in sorted(children[cls], key=_local):
-            if child not in levels:
-                queue.append((child, depth + 1))
+        done.add(pair)
+        fwd, back = props.get((s, t), []), props.get((t, s), []) if s != t else []
+        both = [p for p in fwd if p in back]
+        dashed = dash_cross and onto.cls_module.get(s) != onto.cls_module.get(t)
+        if both:
+            edges.append(Edge(nodes[s].id, nodes[t].id, ", ".join(both), dashed=dashed, both=True))
+        rest = [p for p in fwd if p not in both]
+        if rest:
+            edges.append(Edge(nodes[s].id, nodes[t].id, ", ".join(rest), dashed=dashed))
+        rest = [p for p in back if p not in both]
+        if rest:
+            edges.append(Edge(nodes[t].id, nodes[s].id, ", ".join(rest), dashed=dashed))
+    return edges
 
-    # Group by level
-    by_level: dict[int, list[URIRef]] = defaultdict(list)
-    for cls, lvl in levels.items():
-        by_level[lvl].append(cls)
-    for lvl in by_level:
-        by_level[lvl].sort(key=_local)
 
-    def _h(c: URIRef) -> int:
-        n = len(data_props_by_cls.get(c, []))
-        return CLS_H_BASE + CLS_H_PROP * n
+def build_module_figure(fig: Figure, onto: Ontology) -> tuple[list[Node], list[Edge]]:
+    by_name = {_local(c): c for c in onto.cls_module}
+    own = [c for c, m in onto.cls_module.items() if m == fig.module]
+    if fig.classes:
+        missing = [n for n in fig.classes if n not in by_name]
+        if missing:
+            raise SystemExit(f"{fig.name}: unknown classes in figures.toml: {missing}")
+        shown = [by_name[n] for n in fig.classes]
+    else:
+        shown = sorted(own, key=_local)
+    external = [by_name[n] for n in fig.external if n in by_name]
+    missing = [n for n in fig.external if n not in by_name]
+    if missing:
+        raise SystemExit(f"{fig.name}: unknown external classes in figures.toml: {missing}")
 
-    # Place: row = depth level (top→bottom), columns wrap within A4 width
-    max_cols = max(1, (A4_W - 2 * MARGIN) // COL_GAP)
+    fill, stroke = MOD_CLR.get(fig.module, CLR_EXTERNAL)
+    nodes: dict[URIRef, Node] = {}
 
-    positions: dict[URIRef, tuple[int, int, int, int]] = {}
-    y = 0
-    for lvl in sorted(by_level):
-        cls_list = by_level[lvl]
-        # Wrap long rows into sub-rows to stay within A4 width
-        for chunk_start in range(0, len(cls_list), max_cols):
-            chunk = cls_list[chunk_start : chunk_start + max_cols]
-            row_h = max(_h(c) for c in chunk)
-            for col, cls in enumerate(chunk):
-                w = _cls_width(_local(cls))
-                x = col * COL_GAP
-                positions[cls] = (x, y, w, _h(cls))
-            y += row_h + LEVEL_GAP
+    def add(cls: URIRef, is_own: bool) -> None:
+        if cls in nodes:
+            return
+        mod = onto.cls_module.get(cls, "base")
+        if is_own:
+            lines = _prop_lines(fig, onto.data_props.get(cls, []))
+            node = Node(f"n{len(nodes)}", _local(cls), lines, fill, stroke)
+        else:
+            f, s = MOD_CLR.get(mod, CLR_EXTERNAL) if mod != "base" else CLR_EXTERNAL
+            node = Node(f"n{len(nodes)}", _local(cls), [], f, s, subtitle=f"({mod})")
+        _size(node)
+        nodes[cls] = node
 
-    return positions
+    for c in shown:
+        add(c, onto.cls_module.get(c) == fig.module)
+    for c in external:
+        add(c, False)
+
+    edges: list[Edge] = []
+    shown_set = set(shown)
+    if fig.show_parents:
+        for child, parent in onto.subclass:
+            if child in shown_set and parent not in nodes and onto.cls_module.get(parent):
+                if onto.cls_module[parent] != fig.module:
+                    add(parent, False)
+    for child, parent in onto.subclass:
+        if child in nodes and parent in nodes:
+            edges.append(Edge(nodes[child].id, nodes[parent].id, kind="subclass"))
+
+    links = [
+        (prop, s, t)
+        for prop, s, t in onto.obj_links
+        if not _hidden(prop, fig.hide_edges)
+        and s in nodes
+        and t in nodes
+        and (s in shown_set or (fig.inbound and t in shown_set))
+    ]
+    edges += _link_edges(links, nodes, onto, dash_cross=True)
+    return list(nodes.values()), edges
+
+
+def build_overview(fig: Figure, onto: Ontology) -> tuple[list[Node], list[Edge]]:
+    domain = {m for m in onto.cls_module.values() if m not in ("base", "core")}
+    cross = [
+        (p, s, t)
+        for p, s, t in onto.obj_links
+        if not _hidden(p, fig.hide_edges)
+        and onto.cls_module.get(s) in domain
+        and onto.cls_module.get(t) in domain
+        and onto.cls_module[s] != onto.cls_module[t]
+    ]
+    if fig.classes:  # exactly these classes, and all links among them
+        known = {_local(c) for c in onto.cls_module}
+        missing = [n for n in fig.classes if n not in known]
+        if missing:
+            raise SystemExit(f"{fig.name}: unknown classes in figures.toml: {missing}")
+        classes = {c for c in onto.cls_module if _local(c) in fig.classes}
+        cross = [
+            (p, s, t)
+            for p, s, t in onto.obj_links
+            if s in classes and t in classes and not _hidden(p, fig.hide_edges)
+        ]
+    else:
+        classes = {c for _, s, t in cross for c in (s, t)}
+    nodes: dict[URIRef, Node] = {}
+    for c in sorted(classes, key=_local):
+        mod = onto.cls_module[c]
+        f, s = MOD_CLR.get(mod, CLR_EXTERNAL)
+        node = Node(f"n{len(nodes)}", _local(c), [], f, s, cluster=mod)
+        _size(node)
+        nodes[c] = node
+    return list(nodes.values()), _link_edges(cross, nodes, onto, dash_cross=False)
+
+
+def build_modules(fig: Figure, onto: Ontology, cfg: dict) -> tuple[list[Node], list[Edge]]:
+    desc = cfg.get("module_descriptions", {})
+    nodes: dict[str, Node] = {}
+    names = ["base", *sorted(m for m in onto.imports if m not in ("base", "core")), "core"]
+    for m in names:
+        f, s = MOD_CLR.get(m, CLR_EXTERNAL)
+        title = m if m in ("base", "core") else m
+        title = f"twinship-{m}" if m in ("base", "core") else title
+        lines = [desc[m]] if m in desc else []
+        node = Node(f"m_{m.replace('-', '_')}", title, lines, f, s)
+        _size(node)
+        nodes[m] = node
+    edges: list[Edge] = []
+    for m, imported in onto.imports.items():
+        for dep in imported:
+            if m in nodes and dep in nodes:
+                edges.append(Edge(nodes[m].id, nodes[dep].id, "", kind="import", dashed=True))
+    return list(nodes.values()), edges
 
 
 # ---------------------------------------------------------------------------
-# draw.io XML helpers
+# Layout with Graphviz
 # ---------------------------------------------------------------------------
 
-_counter = 0
+
+def _q(s: str) -> str:
+    return '"' + s.replace('"', '\\"') + '"'
 
 
-def _uid(prefix: str = "c") -> str:
-    global _counter
-    _counter += 1
-    return f"{prefix}_{_counter}"
+def layout(fig: Figure, nodes: list[Node], edges: list[Edge]) -> tuple[float, float]:
+    """Try the configured (or every) direction and stagger; keep the best fit.
+
+    Fit = the scale needed to print the canvas within `width` × `height` px; the
+    layout that needs the least shrinking wins.
+    """
+    dirs = ["TB", "LR"] if fig.rankdir == "auto" else [fig.rankdir]
+    staggers = sorted({0, 2, 3}) if fig.stagger < 0 else [fig.stagger]
+    best = None
+    for rankdir in dirs:
+        for stagger in staggers:
+            trial_nodes = [Node(**vars(n)) for n in nodes if n.cluster != "__boundary__"]
+            trial_edges = [Edge(**vars(e)) for e in edges]
+            size = _layout_once(fig, trial_nodes, trial_edges, rankdir, stagger)
+            fit = max(size[0] / fig.width, size[1] / fig.height)
+            if best is None or fit < best[0] - 0.01:
+                best = (fit, size, trial_nodes, trial_edges, rankdir, stagger)
+    fit, size, best_nodes, best_edges, rankdir, stagger = best
+    nodes[:] = best_nodes
+    edges[:] = best_edges
+    note = f"{rankdir}, stagger {stagger}"
+    if fit > 1.01:
+        print(
+            f"  ! {fig.name}: {size[0]:.0f} × {size[1]:.0f} px ({note}) exceeds {fig.width} × {fig.height}"
+        )
+    return size
 
 
-def _reset() -> None:
-    global _counter
-    _counter = 0
+def _layout_once(
+    fig: Figure, nodes: list[Node], edges: list[Edge], rankdir: str, stagger: int
+) -> tuple[float, float]:
+    """Place nodes and route edges with `dot`; returns the canvas size."""
+    out = [
+        "digraph G {",
+        f"graph [rankdir={rankdir}, splines=polyline, nodesep={fig.nodesep}, "
+        f"ranksep={fig.ranksep}, compound=true];",
+        'node [shape=box, fixedsize=true, label=""];',
+        f"edge [fontname=Helvetica, fontsize={FONT_PROP}];",
+    ]
+    clusters: dict[str, list[Node]] = defaultdict(list)
+    for n in nodes:
+        clusters[n.cluster].append(n)
+    for cname, members in sorted(clusters.items()):
+        if cname:
+            out.append(
+                f"subgraph {_q('cluster_' + cname)} {{ label={_q(cname)}; fontsize=12; margin=12;"
+            )
+        for n in members:
+            out.append(f"{n.id} [width={n.w / 72:.3f}, height={n.h / 72:.3f}];")
+        if cname:
+            out.append("}")
+    for i, e in enumerate(edges):
+        attrs = [f"id=e{i}"]
+        if e.kind == "subclass":
+            # parent above child: lay the edge out parent -> child
+            line = f"{e.tgt} -> {e.src}"
+            if not fig.subclass_constraint:
+                attrs.append("constraint=false")
+        else:
+            line = f"{e.src} -> {e.tgt}"
+            if e.kind == "link" and not fig.link_constraint:
+                attrs.append("constraint=false")
+            if e.label:
+                attrs.append(f"label={_q(e.label)}")
+        out.append(f"{line} [{', '.join(attrs)}];")
+    out.append("}")
+    dot = shutil.which("dot")
+    if not dot:
+        raise SystemExit("Graphviz `dot` not found; install it (e.g. `brew install graphviz`).")
+    source = "\n".join(out)
+    if stagger > 0:
+        unflatten = shutil.which("unflatten")
+        if unflatten:
+            source = subprocess.run(
+                [unflatten, "-f", "-l", str(stagger), "-c", str(stagger)],
+                input=source,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+    res = subprocess.run([dot, "-Tjson"], input=source, capture_output=True, text=True, check=True)
+    data = json.loads(res.stdout)
+    _, _, bw, bh = (float(v) for v in data["bb"].split(","))
+
+    def pt(s: str) -> tuple[float, float]:
+        x, y = s.split(",")[:2]
+        return float(x) + MARGIN, bh - float(y) + MARGIN
+
+    by_id = {n.id: n for n in nodes}
+    gvid: dict[int, Node] = {}
+    for obj in data.get("objects", []):
+        n = by_id.get(obj.get("name"))
+        if n is not None:
+            cx, cy = pt(obj["pos"])
+            n.x, n.y = cx - n.w / 2, cy - n.h / 2
+            gvid[obj["_gvid"]] = n
+        elif "bb" in obj:  # cluster
+            x0, y0, x1, y1 = (float(v) for v in obj["bb"].split(","))
+            obj_node = Node(
+                f"c_{obj['name']}", obj.get("label", ""), [], "", "", cluster="__boundary__"
+            )
+            obj_node.x, obj_node.y = x0 + MARGIN, bh - y1 + MARGIN
+            obj_node.w, obj_node.h = x1 - x0, y1 - y0
+            nodes.insert(0, obj_node)
+
+    by_edge = {gv.get("id"): gv for gv in data.get("edges", []) if gv.get("id")}
+    for i, e in enumerate(edges):
+        gv = by_edge.get(f"e{i}", {})
+        raw = gv.get("pos", "").split()
+        end = None
+        pts = []
+        for tok in raw:
+            if tok.startswith("e,"):
+                end = pt(tok[2:])
+            elif tok.startswith("s,"):
+                continue
+            else:
+                pts.append(pt(tok))
+        poly = pts[::3] if pts else []
+        if end:
+            poly.append(end)
+        if e.kind == "subclass":
+            poly.reverse()
+        e.points = poly
+        if "lp" in gv:
+            e.label_pos = pt(gv["lp"])
+    return bw + 2 * MARGIN, bh + 2 * MARGIN
 
 
-def _make_graph(name: str = "diagram") -> tuple[ET.Element, ET.Element]:
-    """Return (mxfile, root) where root is the <root> layer element."""
+# ---------------------------------------------------------------------------
+# draw.io output
+# ---------------------------------------------------------------------------
+
+
+def _label(n: Node) -> str:
+    out = f"<b>{_html.escape(n.title)}</b>"
+    if n.subtitle:
+        out += f"<br/><font style='font-size:{FONT_PROP}px;'>{_html.escape(n.subtitle)}</font>"
+    for line in n.lines:
+        out += f"<br/><font style='font-size:{FONT_PROP}px;'>{_html.escape(line)}</font>"
+    return out
+
+
+def _rel(n: Node, p: tuple[float, float]) -> tuple[float, float]:
+    rx = min(1.0, max(0.0, (p[0] - n.x) / n.w)) if n.w else 0.5
+    ry = min(1.0, max(0.0, (p[1] - n.y) / n.h)) if n.h else 0.5
+    return round(rx, 3), round(ry, 3)
+
+
+def _closest(
+    points: list[tuple[float, float]], p: tuple[float, float]
+) -> tuple[float, tuple[float, float]]:
+    """Fraction along the polyline of the point closest to p, and that point."""
+    segs = list(zip(points, points[1:]))
+    lengths = [((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in segs]
+    total = sum(lengths) or 1.0
+    best = (float("inf"), 0.5, points[0] if points else p)
+    walked = 0.0
+    for (a, b), seg_len in zip(segs, lengths):
+        if seg_len == 0:
+            continue
+        t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / seg_len**2
+        t = min(1.0, max(0.0, t))
+        q = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+        d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2
+        if d < best[0]:
+            best = (d, (walked + t * seg_len) / total, q)
+        walked += seg_len
+    return best[1], best[2]
+
+
+def write_drawio(
+    fig: Figure, nodes: list[Node], edges: list[Edge], size: tuple[float, float], out: Path
+) -> None:
     mxfile = ET.Element("mxfile")
-    diagram = ET.SubElement(mxfile, "diagram", name=name)
-    graph = ET.SubElement(
+    diagram = ET.SubElement(mxfile, "diagram", name=fig.name)
+    model = ET.SubElement(
         diagram,
         "mxGraphModel",
-        dx="1422",
-        dy="762",
         grid="1",
         gridSize="10",
         guides="1",
-        tooltips="1",
         connect="1",
         arrows="1",
-        fold="1",
         page="1",
         pageScale="1",
-        pageWidth=str(A4_W),
-        pageHeight=str(A4_H),  # A4 landscape
+        pageWidth=str(round(size[0])),
+        pageHeight=str(round(size[1])),
         math="0",
         shadow="0",
     )
-    root_el = ET.SubElement(graph, "root")
-    ET.SubElement(root_el, "mxCell", id="0")
-    ET.SubElement(root_el, "mxCell", id="1", parent="0")
-    return mxfile, root_el
+    root = ET.SubElement(model, "root")
+    ET.SubElement(root, "mxCell", id="0")
+    ET.SubElement(root, "mxCell", id="1", parent="0")
 
-
-def _geo(parent: ET.Element, x: int, y: int, w: int, h: int) -> None:
-    ET.SubElement(
-        parent, "mxGeometry", x=str(x), y=str(y), width=str(w), height=str(h), **{"as": "geometry"}
-    )
-
-
-def _geo_rel(parent: ET.Element) -> None:
-    ET.SubElement(parent, "mxGeometry", relative="1", **{"as": "geometry"})
-
-
-def add_module_boundary(
-    root: ET.Element,
-    cid: str,
-    label: str,
-    x: int,
-    y: int,
-    w: int,
-    h: int,
-    fill: str,
-    stroke: str,
-    parent: str = "1",
-) -> None:
-    """Dashed module boundary box drawn behind class boxes (SSN Figure 3 style)."""
-    style = (
-        f"rounded=1;whiteSpace=wrap;dashed=1;dashPattern=8 4;"
-        f"fillColor={fill};strokeColor={stroke};strokeWidth=2;"
-        "fontStyle=1;fontSize=11;verticalAlign=top;align=left;"
-        "spacingLeft=8;spacingTop=4;"
-    )
-    cell = ET.SubElement(
-        root, "mxCell", id=cid, value=_html.escape(label), style=style, vertex="1", parent=parent
-    )
-    _geo(cell, x, y, w, h)
-
-
-def add_container(
-    root: ET.Element,
-    cid: str,
-    label: str,
-    x: int,
-    y: int,
-    w: int,
-    h: int,
-    fill: str,
-    stroke: str,
-    parent: str = "1",
-) -> None:
-    style = (
-        f"swimlane;startSize=30;fillColor={fill};strokeColor={stroke};"
-        "fontStyle=1;fontSize=13;rounded=1;arcSize=4;"
-    )
-    cell = ET.SubElement(
-        root, "mxCell", id=cid, value=label, style=style, vertex="1", parent=parent
-    )
-    _geo(cell, x, y, w, h)
-
-
-def add_class_box(
-    root: ET.Element,
-    cid: str,
-    name: str,
-    x: int,
-    y: int,
-    w: int,
-    h: int,
-    data_props: list[tuple[str, str]],
-    fill: str = CLR_CLASS,
-    stroke: str = "#333333",
-    parent: str = "1",
-) -> None:
-    if data_props:
-        rows = "".join(
-            f"<br/><font style='font-size:10px;'>" f"{_html.escape(p)} : {_html.escape(t)}</font>"
-            for p, t in data_props
+    def geo(cell: ET.Element, x: float, y: float, w: float, h: float) -> None:
+        ET.SubElement(
+            cell,
+            "mxGeometry",
+            x=f"{x:.1f}",
+            y=f"{y:.1f}",
+            width=f"{w:.1f}",
+            height=f"{h:.1f}",
+            **{"as": "geometry"},
         )
-        label = f"<b>{_html.escape(name)}</b>{rows}"
-    else:
-        label = f"<b>{_html.escape(name)}</b>"
 
-    style = (
-        f"rounded=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
-        "fontStyle=0;arcSize=10;html=1;verticalAlign=top;align=center;"
-        "spacingTop=4;spacingLeft=4;spacingRight=4;"
-    )
-    cell = ET.SubElement(
-        root, "mxCell", id=cid, value=label, style=style, vertex="1", parent=parent
-    )
-    _geo(cell, x, y, w, h)
-
-
-def add_individual(
-    root: ET.Element, cid: str, name: str, x: int, y: int, parent: str = "1"
-) -> None:
-    style = (
-        f"ellipse;whiteSpace=wrap;fillColor={CLR_INDIV};strokeColor=#333333;" "fontStyle=1;html=1;"
-    )
-    cell = ET.SubElement(
-        root, "mxCell", id=cid, value=_html.escape(name), style=style, vertex="1", parent=parent
-    )
-    _geo(cell, x, y, 130, 40)
-
-
-def add_subclass_edge(
-    root: ET.Element, cid: str, source: str, target: str, parent: str = "1"
-) -> None:
-    # dashed line, hollow open-triangle head (child → parent = subClassOf)
-    style = (
-        "endArrow=block;endFill=0;dashed=1;"
-        "edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#333333;"
-    )
-    cell = ET.SubElement(
-        root,
-        "mxCell",
-        id=cid,
-        value="",
-        style=style,
-        edge="1",
-        source=source,
-        target=target,
-        parent=parent,
-    )
-    _geo_rel(cell)
-
-
-def add_obj_edge(
-    root: ET.Element,
-    cid: str,
-    label: str,
-    source: str,
-    target: str,
-    cross_module: bool = False,
-    parent: str = "1",
-) -> None:
-    # solid open arrowhead; dashed for cross-module references
-    dash = "dashed=1;" if cross_module else ""
-    style = (
-        f"endArrow=open;endSize=8;{dash}"
-        "edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#333333;"
-        "fontSize=10;"
-    )
-    cell = ET.SubElement(
-        root,
-        "mxCell",
-        id=cid,
-        value=_html.escape(label),
-        style=style,
-        edge="1",
-        source=source,
-        target=target,
-        parent=parent,
-    )
-    _geo_rel(cell)
-
-
-def write_drawio(mxfile: ET.Element, path: Path) -> None:
-    ET.indent(mxfile, space="  ")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
-        ET.ElementTree(mxfile).write(f, encoding="unicode", xml_declaration=False)
-    print(f"  ✓ {path}")
-
-
-# ---------------------------------------------------------------------------
-# Modules diagram (Figure 2 style) — dependency graph only, no classes
-# ---------------------------------------------------------------------------
-
-
-def generate_modules_diagram(out_path: Path) -> None:
-    """Module dependency graph: boxes for each module + import arrows."""
-    _reset()
-    mxfile, root = _make_graph("TwinShip Modules")
-
-    # Fixed positions chosen to fill A4 landscape cleanly
-    MOD_W, MOD_H = 200, 80
-    BASE_W = 220
-
-    positions: dict[str, tuple[int, int]] = {
-        "twinship-base": (A4_W // 2 - BASE_W // 2, 40),
-        "vessel": (60, 220),
-        "operational-modes": (310, 220),
-        "weather-conditions": (700, 220),
-        "operational-context": (450, 380),
-        "statistics": (450, 540),
-        "twinship-core": (A4_W // 2 - BASE_W // 2, 690),
-    }
-
-    cell_ids: dict[str, str] = {}
-
-    # Base box (special styling)
-    bx, by = positions["twinship-base"]
-    cid = "mod_base"
-    cell_ids["twinship-base"] = cid
-    style = (
-        f"rounded=1;whiteSpace=wrap;fillColor={CLR_BASE};strokeColor=#555555;"
-        "fontStyle=1;fontSize=13;html=1;"
-    )
-    cell = ET.SubElement(
-        root,
-        "mxCell",
-        id=cid,
-        value="<b>twinship-base</b><br/>" "<font style='font-size:10px;'>IDO · QUDT · PAV</font>",
-        style=style,
-        vertex="1",
-        parent="1",
-    )
-    _geo(cell, bx, by, BASE_W, MOD_H)
-
-    # Core box (special styling) - single entry point for the complete ontology
-    cx, cy = positions["twinship-core"]
-    cid = "mod_core"
-    cell_ids["twinship-core"] = cid
-    style = (
-        f"rounded=1;whiteSpace=wrap;fillColor={CLR_CORE};strokeColor=#333333;"
-        "fontStyle=1;fontSize=13;html=1;"
-    )
-    cell = ET.SubElement(
-        root,
-        "mxCell",
-        id=cid,
-        value="<b>twinship-core</b><br/>"
-        "<font style='font-size:10px;'>Complete ontology - single entry point</font>",
-        style=style,
-        vertex="1",
-        parent="1",
-    )
-    _geo(cell, cx, cy, BASE_W, MOD_H)
-
-    # Domain module boxes
-    for mod_name in MOD_ORDER:
-        x, y = positions[mod_name]
-        fill, stroke = MOD_CLR.get(mod_name, ("#F5F5F5", "#666666"))
-        cid = f"mod_{mod_name.replace('-', '_')}"
-        cell_ids[mod_name] = cid
-        desc = MOD_DESC.get(mod_name, "")
-        label = (
-            f"<b>{_html.escape(mod_name)}</b><br/>"
-            f"<font style='font-size:10px;'>{_html.escape(desc)}</font>"
-        )
+    by_id = {n.id: n for n in nodes}
+    for n in nodes:
+        if n.cluster == "__boundary__":
+            f, s = MOD_CLR.get(n.title, CLR_EXTERNAL)
+            style = (
+                f"rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;"
+                f"fillColor={f};strokeColor={s};strokeWidth=2;opacity=60;"
+                f"fontStyle=1;fontSize={FONT_NAME};verticalAlign=top;align=left;spacingLeft=8;"
+            )
+            cell = ET.SubElement(
+                root,
+                "mxCell",
+                id=n.id,
+                value=_html.escape(n.title),
+                style=style,
+                vertex="1",
+                parent="1",
+            )
+            geo(cell, n.x, n.y, n.w, n.h)
+    for n in nodes:
+        if n.cluster == "__boundary__":
+            continue
         style = (
-            f"rounded=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
-            "fontStyle=0;fontSize=12;html=1;verticalAlign=middle;align=center;"
+            f"rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor={n.fill};strokeColor={n.stroke};"
+            f"fontSize={FONT_NAME};verticalAlign=middle;align=center;spacing=4;"
         )
         cell = ET.SubElement(
-            root, "mxCell", id=cid, value=label, style=style, vertex="1", parent="1"
+            root, "mxCell", id=n.id, value=_label(n), style=style, vertex="1", parent="1"
         )
-        _geo(cell, x, y, MOD_W, MOD_H)
+        geo(cell, n.x, n.y, n.w, n.h)
 
-    # Import arrows: all modules → base
-    for mod_name in MOD_ORDER:
-        add_obj_edge(
+    for i, e in enumerate(edges):
+        src, tgt = by_id[e.src], by_id[e.tgt]
+        if e.kind == "subclass":
+            head = "endArrow=block;endFill=0;endSize=10;"
+        else:
+            head = "endArrow=open;endSize=8;"
+        dash = "dashed=1;" if e.dashed else ""
+        if e.both:
+            head += "startArrow=open;startSize=8;"
+        style = f"{head}{dash}html=1;rounded=0;strokeColor=#333333;fontSize={FONT_PROP};labelBackgroundColor=#FFFFFF;"
+        if len(e.points) >= 2:
+            ex, ey = _rel(src, e.points[0])
+            nx, ny = _rel(tgt, e.points[-1])
+            style += (
+                f"exitX={ex};exitY={ey};exitPerimeter=0;entryX={nx};entryY={ny};entryPerimeter=0;"
+            )
+        cell = ET.SubElement(
             root,
-            _uid("imp"),
-            "imports",
-            cell_ids[mod_name],
-            cell_ids["twinship-base"],
-            cross_module=True,
+            "mxCell",
+            id=f"e{i}",
+            value=_html.escape(e.label),
+            style=style,
+            edge="1",
+            source=e.src,
+            target=e.tgt,
+            parent="1",
         )
-
-    # Cross-module import arrows between domain modules (same dashed style as above)
-    for mod_name, deps in MOD_DEPS.items():
-        for dep in deps:
-            if mod_name in cell_ids and dep in cell_ids:
-                add_obj_edge(
-                    root,
-                    _uid("dep"),
-                    "imports",
-                    cell_ids[mod_name],
-                    cell_ids[dep],
-                    cross_module=True,
-                )
-
-    # Core imports: base + all domain modules (single entry point for the complete ontology)
-    add_obj_edge(
-        root,
-        _uid("core"),
-        "imports",
-        cell_ids["twinship-core"],
-        cell_ids["twinship-base"],
-        cross_module=True,
-    )
-    for mod_name in MOD_ORDER:
-        add_obj_edge(
-            root,
-            _uid("core"),
-            "imports",
-            cell_ids["twinship-core"],
-            cell_ids[mod_name],
-            cross_module=True,
-        )
-
-    write_drawio(mxfile, out_path)
-
-
-# ---------------------------------------------------------------------------
-# Overview diagram (Figure 3 style) — connected classes, dashed module boxes
-# ---------------------------------------------------------------------------
-
-
-def generate_overview(all_data: dict[str, ModuleData], out_path: Path) -> None:
-    """
-    SSN Figure 3 style: essential classes that have at least one cross-module
-    link, colour-coded by module, surrounded by dashed module boundary boxes.
-    VesselSystem is included via a manually-defined semantic link (dashed arrow).
-    """
-    _reset()
-    mxfile, root = _make_graph("TwinShip Overview")
-
-    # ── 1. Build global lookups ─────────────────────────────────────────────
-    cls_to_mod: dict[URIRef, str] = {}
-    name_to_uri: dict[str, URIRef] = {}
-    for mod_name, md in all_data.items():
-        for c in md.classes:
-            cls_to_mod[c] = mod_name
-            name_to_uri[_local(c)] = c
-
-    # ── 2. Collect all cross-module OWL links ───────────────────────────────
-    cross_links: list[tuple[str, URIRef, URIRef]] = []  # (prop, src, tgt)
-    for mod_name, md in all_data.items():
-        for prop_name, src_cls, tgt_cls in md.obj_props:
-            if cls_to_mod.get(src_cls) != cls_to_mod.get(tgt_cls):
-                cross_links.append((prop_name, src_cls, tgt_cls))
-
-    # ── 3. Derive essential classes (those that appear in cross-module links)
-    essential_uris: set[URIRef] = set()
-    for _, src, tgt in cross_links:
-        essential_uris.add(src)
-        if tgt in cls_to_mod:  # skip external-to-TW targets
-            essential_uris.add(tgt)
-
-    # Add VesselSystem manually (central concept, not OWL-linked cross-module)
-    vs_uri = name_to_uri.get("VesselSystem")
-    if vs_uri:
-        essential_uris.add(vs_uri)
-
-    # Drop classes with no visible connections: iteratively remove any class
-    # that has zero links where both endpoints are in the shown set.
-    manual_src = {name_to_uri.get(s) for s, _, _ in MANUAL_LINKS}
-    manual_tgt = {name_to_uri.get(t) for _, t, _ in MANUAL_LINKS}
-    for _ in range(10):  # iterate to convergence
-        connected: set[URIRef] = set()
-        for _, src, tgt in cross_links:
-            if src in essential_uris and tgt in essential_uris:
-                connected.add(src)
-                connected.add(tgt)
-        for s_uri, t_uri in zip(manual_src, manual_tgt):
-            if s_uri and t_uri and s_uri in essential_uris and t_uri in essential_uris:
-                connected.add(s_uri)
-                connected.add(t_uri)
-        if connected >= essential_uris:
-            break
-        essential_uris &= connected
-        if not essential_uris:
-            break
-
-    # Group essential classes by module
-    by_module: dict[str, list[URIRef]] = defaultdict(list)
-    for uri in essential_uris:
-        mod = cls_to_mod.get(uri)
-        if mod:
-            by_module[mod].append(uri)
-    for mod in by_module:
-        by_module[mod].sort(key=_local)
-
-    # ── 4. Lay out class boxes per module group ─────────────────────────────
-    BOX_PAD = 18  # padding inside module boundary box
-    LABEL_H = 22  # space for module name label at top of boundary box
-    CLS_COL_W = CLS_W_MIN + 12
-    GROUP_COLS = 2
-
-    group_boxes: dict[str, tuple[int, int, int, int]] = {}  # mod → (x,y,w,h)
-    class_cell_ids: dict[URIRef, str] = {}
-
-    # Pass 1: compute bounding box sizes (before drawing, so boundary boxes
-    # can be emitted first to render behind class boxes)
-    group_layouts: dict[str, list[tuple[URIRef, int, int]]] = {}
-    for mod_name, cls_list in by_module.items():
-        if mod_name not in OVERVIEW_GROUP_POS:
-            continue
-        gx, gy = OVERVIEW_GROUP_POS[mod_name]
-        layout = []
-        for j, cls_uri in enumerate(cls_list):
-            col = j % GROUP_COLS
-            row = j // GROUP_COLS
-            lx = gx + BOX_PAD + col * (CLS_COL_W + 10)
-            ly = gy + BOX_PAD + LABEL_H + row * (CLS_H_BASE + ROW_GAP)
-            layout.append((cls_uri, lx, ly))
-        n_rows = (len(cls_list) + GROUP_COLS - 1) // GROUP_COLS
-        bw = GROUP_COLS * (CLS_COL_W + 10) - 10 + 2 * BOX_PAD
-        bh = LABEL_H + n_rows * (CLS_H_BASE + ROW_GAP) - ROW_GAP + 2 * BOX_PAD
-        group_boxes[mod_name] = (gx, gy, bw, bh)
-        group_layouts[mod_name] = layout
-
-    # Pass 2: emit module boundary boxes FIRST (renders behind class boxes)
-    for mod_name, (bx, by, bw, bh) in group_boxes.items():
-        fill, stroke = MOD_CLR.get(mod_name, ("#F5F5F5", "#666666"))
-        add_module_boundary(
-            root, f"bnd_{mod_name.replace('-','_')}", mod_name, bx, by, bw, bh, fill, stroke
-        )
-
-    # Pass 3: emit class boxes on top of boundary boxes
-    for mod_name, layout in group_layouts.items():
-        fill, stroke = MOD_CLR.get(mod_name, ("#F5F5F5", "#666666"))
-        for cls_uri, lx, ly in layout:
-            cid = _uid("ov_cls")
-            class_cell_ids[cls_uri] = cid
-            add_class_box(
-                root,
-                cid,
-                _local(cls_uri),
-                lx,
-                ly,
-                CLS_COL_W,
-                CLS_H_BASE,
-                [],
-                fill=fill,
-                stroke=stroke,
+        g = ET.SubElement(cell, "mxGeometry", relative="1", **{"as": "geometry"})
+        inner = e.points[1:-1]
+        if inner:
+            arr = ET.SubElement(g, "Array", **{"as": "points"})
+            for x, y in inner:
+                ET.SubElement(arr, "mxPoint", x=f"{x:.1f}", y=f"{y:.1f}")
+        if e.label and e.label_pos and len(e.points) >= 2:
+            frac, q = _closest(e.points, e.label_pos)
+            g.set("x", f"{2 * frac - 1:.3f}")
+            ET.SubElement(
+                g,
+                "mxPoint",
+                x=f"{e.label_pos[0] - q[0]:.1f}",
+                y=f"{e.label_pos[1] - q[1]:.1f}",
+                **{"as": "offset"},
             )
 
-    # ── 5. Draw cross-module OWL object property arrows ─────────────────────
-    drawn: set[tuple[str, str]] = set()
-    for prop_name, src_cls, tgt_cls in cross_links:
-        src_cid = class_cell_ids.get(src_cls)
-        tgt_cid = class_cell_ids.get(tgt_cls)
-        if not (src_cid and tgt_cid):
-            continue
-        key = (src_cid, tgt_cid)
-        if key in drawn:
-            continue
-        drawn.add(key)
-        add_obj_edge(root, _uid("ov_e"), prop_name, src_cid, tgt_cid)
-
-    # ── 6. Draw manual semantic links (dashed) ───────────────────────────────
-    for src_name, tgt_name, prop_label in MANUAL_LINKS:
-        src_uri = name_to_uri.get(src_name)
-        tgt_uri = name_to_uri.get(tgt_name)
-        src_cid = class_cell_ids.get(src_uri) if src_uri else None
-        tgt_cid = class_cell_ids.get(tgt_uri) if tgt_uri else None
-        if src_cid and tgt_cid:
-            add_obj_edge(root, _uid("ov_manual"), prop_label, src_cid, tgt_cid, cross_module=True)
-
-    write_drawio(mxfile, out_path)
-
-
-# ---------------------------------------------------------------------------
-# Per-module diagram
-# ---------------------------------------------------------------------------
-
-
-def generate_module_diagram(
-    mod_name: str,
-    md: ModuleData,
-    cls_to_mod: dict[URIRef, str],
-    out_path: Path,
-) -> None:
-    _reset()
-    mxfile, root = _make_graph(mod_name)
-
-    fill, stroke = MOD_CLR.get(mod_name, ("#FFFF88", "#333333"))
-    max_cls = MODULE_MAX_CLASSES.get(mod_name, DEFAULT_MAX_CLASSES)
-
-    # Filter to central classes when the module is too large for a paper figure
-    shown = select_central_classes(
-        md.classes, md.subclass_pairs, md.obj_props, md.individuals, max_cls
-    )
-
-    # Restrict subclass pairs and object props to the shown set
-    shown_subclass = [(c, p) for c, p in md.subclass_pairs if c in shown and p in shown]
-    shown_obj = [(n, s, t) for n, s, t in md.obj_props if s in shown]
-
-    positions = _compute_layout(shown, shown_subclass, md.data_props_by_cls)
-    cell_ids: dict[URIRef, str] = {}
-    ext_ids: dict[URIRef, str] = {}
-
-    # Draw shown TW classes in module colour
-    for cls, (x, y, w, h) in positions.items():
-        cid = _uid("cls")
-        cell_ids[cls] = cid
-        props = sorted(md.data_props_by_cls.get(cls, []), key=lambda p: p[0])
-        add_class_box(
-            root,
-            cid,
-            _local(cls),
-            x + CONT_PAD,
-            y + CONT_PAD,
-            w,
-            h,
-            props,
-            fill=fill,
-            stroke=stroke,
-        )
-
-    # Subclass edges
-    for child, parent in shown_subclass:
-        if child in cell_ids and parent in cell_ids:
-            add_subclass_edge(root, _uid("sub"), cell_ids[child], cell_ids[parent])
-
-    # External classes: cross-module obj-prop targets
-    ext_classes: set[URIRef] = {
-        tgt
-        for _, src, tgt in shown_obj
-        if src in cell_ids and tgt not in cell_ids and cls_to_mod.get(tgt, mod_name) != mod_name
-    }
-    # External TW superclasses (e.g. TwinShipQuality from twinship-base)
-    ext_classes |= {parent for child, parent in md.ext_subclass_pairs if child in shown}
-
-    # Inbound cross-module restrictions: other modules that reference this
-    # module's classes as owl:someValuesFrom range values.
-    inbound_triples: list[tuple[str, URIRef, URIRef]] = []
-    inbound_filter = MODULE_INBOUND_FILTER.get(mod_name)
-    seen_inbound: set[tuple[str, str, str]] = set()
-    for ctx_path in CROSS_MODULE_CONTEXT.get(mod_name, []):
-        ctx_p = Path(ctx_path)
-        if not ctx_p.exists():
-            continue
-        ctx_g = Graph()
-        ctx_g.parse(str(ctx_p), format="turtle")
-        for cls in ctx_g.subjects(RDF.type, OWL.Class):
-            if not str(cls).startswith(TW_NS) or isinstance(cls, BNode):
-                continue
-            if cls in md.classes:
-                continue
-            if inbound_filter and _local(cls) not in inbound_filter:
-                continue
-            for restr in ctx_g.objects(cls, RDFS.subClassOf):
-                if not isinstance(restr, BNode):
-                    continue
-                on_prop = ctx_g.value(restr, OWL.onProperty)
-                val_from = ctx_g.value(restr, OWL.someValuesFrom) or ctx_g.value(
-                    restr, OWL.allValuesFrom
-                )
-                if not (on_prop and val_from) or val_from not in md.classes:
-                    continue
-                key = (_local(on_prop), str(cls), str(val_from))
-                if key not in seen_inbound:
-                    seen_inbound.add(key)
-                    inbound_triples.append((_local(on_prop), cls, val_from))
-    ext_classes |= {src for _, src, _ in inbound_triples if src not in cell_ids}
-
-    max_x = max((x + w for x, y, w, h in positions.values()), default=0) + CONT_PAD + 80
-    ext_y = CONT_PAD
-    for ext_cls in sorted(ext_classes, key=_local):
-        cid = _uid("ext")
-        ext_ids[ext_cls] = cid
-        origin = cls_to_mod.get(ext_cls, "base")
-        label = f"{_local(ext_cls)}\n({origin})"
-        w = _cls_width(_local(ext_cls))
-        add_class_box(
-            root, cid, label, max_x, ext_y, w, CLS_H_BASE, [], fill=CLR_EXTERNAL, stroke="#666666"
-        )
-        ext_y += CLS_H_BASE + ROW_GAP + 20
-
-    # Object property edges
-    for prop_name, src_cls, tgt_cls in shown_obj:
-        src_cid = cell_ids.get(src_cls)
-        tgt_cid = cell_ids.get(tgt_cls) or ext_ids.get(tgt_cls)
-        if src_cid and tgt_cid:
-            add_obj_edge(
-                root,
-                _uid("prop"),
-                prop_name,
-                src_cid,
-                tgt_cid,
-                cross_module=(tgt_cls not in cell_ids),
-            )
-
-    # Subclass edges to external TW superclasses
-    for child, parent in md.ext_subclass_pairs:
-        if child in cell_ids and parent in ext_ids:
-            add_subclass_edge(root, _uid("sub"), cell_ids[child], ext_ids[parent])
-
-    # Inbound cross-module property arrows (dashed, from external consumers)
-    for prop_name, src_cls, tgt_cls in inbound_triples:
-        src_cid = ext_ids.get(src_cls)
-        tgt_cid = cell_ids.get(tgt_cls)
-        if src_cid and tgt_cid:
-            add_obj_edge(root, _uid("prop"), prop_name, src_cid, tgt_cid, cross_module=True)
-
-    # Named individuals — hidden by default; opt-in via MODULE_SHOW_INDIVIDUALS
-    if md.individuals and MODULE_SHOW_INDIVIDUALS.get(mod_name, False):
-        bottom_y = (
-            max((y + h for x, y, w, h in positions.values()), default=0) + CONT_PAD + LEVEL_GAP
-        )
-        by_class: dict[URIRef, list[URIRef]] = defaultdict(list)
-        for ind, cls in md.individuals:
-            by_class[cls].append(ind)
-
-        IND_W, IND_H = 140, 40
-        IND_GAP = 10
-        max_ind_cols = max(1, (A4_W - 2 * CONT_PAD) // (IND_W + IND_GAP))
-
-        all_inds = [
-            (ind, cls)
-            for cls in sorted(by_class, key=_local)
-            for ind in sorted(by_class[cls], key=_local)
-        ]
-        for i, (ind, cls) in enumerate(all_inds):
-            col = i % max_ind_cols
-            row = i // max_ind_cols
-            ix = CONT_PAD + col * (IND_W + IND_GAP)
-            iy = bottom_y + row * (IND_H + IND_GAP)
-            cid = _uid("ind")
-            add_individual(root, cid, _local(ind), ix, iy)
-            parent_cid = cell_ids.get(cls)
-            if parent_cid:
-                add_obj_edge(root, _uid("ityp"), "a", cid, parent_cid, cross_module=True)
-
-    write_drawio(mxfile, out_path)
+    ET.indent(mxfile, space="  ")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
+        ET.ElementTree(mxfile).write(f, encoding="unicode", xml_declaration=False)
+    print(f"  ✓ {out} ({size[0]:.0f} × {size[1]:.0f} px)")
 
 
 # ---------------------------------------------------------------------------
@@ -1029,59 +728,53 @@ def generate_module_diagram(
 # ---------------------------------------------------------------------------
 
 
+@dataclass
+class Result:
+    path: Path
+    size: tuple[float, float]
+    fit: float  # scale needed to print within the figure's width × height (≤ 1: fits)
+
+
+def generate(config: Path, out_dir: Path, only: list[str] | None = None) -> list[Result]:
+    cfg, figures = load_config(config)
+    onto = load_ontology()
+    written = []
+    for fig in figures:
+        if only and fig.name not in only:
+            continue
+        if fig.kind == "modules":
+            nodes, edges = build_modules(fig, onto, cfg)
+        elif fig.kind == "overview":
+            nodes, edges = build_overview(fig, onto)
+        else:
+            nodes, edges = build_module_figure(fig, onto)
+        size = layout(fig, nodes, edges)
+        path = out_dir / f"{fig.name}.drawio"
+        write_drawio(fig, nodes, edges, size, path)
+        written.append(Result(path, size, max(size[0] / fig.width, size[1] / fig.height)))
+    return written
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "--out-dir",
-        default="diagrams",
-        help="Output directory for .drawio files (default: diagrams)",
+        "--out-dir", default="diagrams", help="Output directory (default: diagrams)"
+    )
+    parser.add_argument(
+        "--config", default="scripts/figures.toml", help="Figure configuration (TOML)"
+    )
+    parser.add_argument("--only", nargs="*", help="Generate only these figures")
+    parser.add_argument(
+        "--paths-file", help="Also write the paths of the generated files to this file"
     )
     args = parser.parse_args()
-
-    out_dir = Path(args.out_dir)
-
-    print("Parsing modules...")
-    # Pass 1: collect all object property URIs across modules + key external files
-    # This is needed so IDO properties (ido:partOf, ido:connectedTo, etc.) and
-    # base vocabulary properties are recognised when scanning module restrictions.
-    global_obj_props: set[URIRef] = set()
-    for src in [
-        *Path("model/modules").glob("*.ttl"),
-        *Path("model").glob("*.ttl"),
-        Path("model/external/IDO_20240503.ttl"),
-    ]:
-        if src.exists():
-            g = Graph()
-            g.parse(str(src), format="turtle")
-            global_obj_props.update(g.subjects(RDF.type, OWL.ObjectProperty))
-
-    frozen_obj_props = frozenset(global_obj_props)
-
-    # Pass 2: full parse with the global object-property registry
-    all_data: dict[str, ModuleData] = {}
-    for mod_name, rel_path in MODULES.items():
-        path = Path(rel_path)
-        if not path.exists():
-            print(f"  WARNING: {path} not found, skipping")
-            continue
-        print(f"  {mod_name}")
-        all_data[mod_name] = parse_module(str(path), frozen_obj_props)
-
-    cls_to_mod: dict[URIRef, str] = {}
-    for mod_name, md in all_data.items():
-        for c in md.classes:
-            cls_to_mod[c] = mod_name
-
-    print(f"\nGenerating diagrams → {out_dir}/")
-    generate_modules_diagram(out_dir / "modules.drawio")
-    generate_overview(all_data, out_dir / "overview.drawio")
-    for mod_name, md in all_data.items():
-        generate_module_diagram(mod_name, md, cls_to_mod, out_dir / f"{mod_name}.drawio")
-
-    print(f"\nDone — {len(all_data) + 2} files written.")
-    print("Open in draw.io (diagrams.net) to tune layout before exporting to PDF/SVG.")
+    print(f"Generating diagrams → {args.out_dir}/")
+    written = generate(Path(args.config), Path(args.out_dir), args.only)
+    if args.paths_file:
+        Path(args.paths_file).write_text("".join(f"{r.path}\n" for r in written), encoding="utf-8")
+    print(f"Done — {len(written)} files written.")
 
 
 if __name__ == "__main__":
