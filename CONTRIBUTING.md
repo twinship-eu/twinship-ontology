@@ -13,6 +13,22 @@ Thank you for your interest in contributing to the TwinShip Ontology! We welcome
 
 Pull requests must pass the CI check `lint-and-test` (ruff, black, REUSE lint, module merge, pytest). Run it locally with `uv run ruff check scripts tests`, `uv run black --check scripts tests` and `uv run pytest tests/` (after merging the modules; see [tests/README.md](tests/README.md)).
 
+## Checks
+
+Run the fast checks always, and the others for what you changed, before opening a pull request. List in its description what you ran yourself. CI repeats them on every pull request: read its result before merging.
+
+| You changed | Run |
+| --- | --- |
+| **Always** | `uv run ruff check scripts tests`, `uv run black --check scripts tests` and `uv run pytest tests/` (after merging the modules) |
+| The ontology (`model/`) | the module merge (`scripts/merge_modules.py`), then `uv run pytest tests/`; competency questions or expected results only on purpose |
+| Shapes (`shapes/`) | `uv run pytest tests/test_shapes.py` |
+| Licensing, new files | `uvx --from 'reuse[charset-normalizer]' reuse lint` |
+| The reviewer agent, its hook or the commit guard (`.claude/`) | `uv run pytest tests/test_review_hook.py tests/test_commit_guard.py` (part of `pytest`; they need `jq`) |
+
+## Commits by agents
+
+Commits are authored by the person running the session; the agent is a co-author in the trailer. On a work branch an agent may make a small, plain `git commit` without asking, under the conditions in CLAUDE.md (*Branches*); a hook (`.claude/hooks/commit-guard.sh`) checks the mechanical ones (everything staged, no ignored file, no protected path, no deletion) and leaves the rest to a person; its refusal on `develop` and `main` is best effort. Push and merge always need a person's approval.
+
 ## Guidelines
 
 - Follow the modular structure for ontology files (base, core, modules, vocabularies, external).

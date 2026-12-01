@@ -11,6 +11,7 @@ SPDX-PackageDownloadLocation = "https://github.com/twinship-eu/twinship-ontology
 path = [
     "scripts/**",
     "tests/**/*.py",
+    "tests/*.sh",
     "tests/README.md",
     "*.sh",
     "pyproject.toml",
