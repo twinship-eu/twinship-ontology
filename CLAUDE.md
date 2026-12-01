@@ -263,7 +263,7 @@ uv run ruff check scripts tests
 uv run black --check scripts tests    # line-length 100
 ```
 
-CI (`.github/workflows/ci.yml`, job `lint-and-test`) runs ruff, black, `reuse lint`, the module merge and `pytest` on PRs to `develop` and `main`. `tests/test_repository_rules.py` enforces no `rdfs:domain` in `model/` and the version sync below.
+CI (`.github/workflows/ci.yml`, job `lint-and-test`) runs ruff, black, `reuse lint`, the module merge and `pytest` on PRs to `develop` and `main`. A second workflow, `.github/workflows/secret-scan.yml` (job `gitleaks`), scans the commits of each pull request into `develop` for secrets; it is advisory, not a required check. `tests/test_repository_rules.py` enforces no `rdfs:domain` in `model/` and the version sync below.
 
 Full build:
 
