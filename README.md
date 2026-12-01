@@ -152,6 +152,8 @@ Credentials and repository IDs are not stored in this repository. See [tests/REA
 
 Pull requests and pushes to `develop` and `main` run the CI workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml), job `lint-and-test`): `uv sync --frozen`, `ruff check`, `black --check`, `reuse lint`, the module merge and `pytest`. It is a required check on `develop`.
 
+A second workflow, `.github/workflows/secret-scan.yml` (job `gitleaks`), scans the commits of each pull request into `develop` for secrets; it is advisory, not a required check.
+
 Each `.rq` file in `tests/competency/` encodes one competency question. Tests default to **reporting-only** (`xfail`) until instance data is loaded; add `# STRICT` to a query to make it a hard requirement.
 
 Separately, `tests/kg/` holds retrieval queries against a populated KG (voyages, legs, weather). They are not competency questions, run only with `--graphdb-url`, and are described in [tests/README.md](tests/README.md).
