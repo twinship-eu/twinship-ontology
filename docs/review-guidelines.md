@@ -15,6 +15,9 @@ What a review of a pull request checks before it is approved. The guidelines are
 
 - **Read the diff and the files around it,** not only the description. Check every claim against the change: a finding you haven't verified is a question, not a finding.
 - **Report what is wrong or missing, briefly.** A finding is at most three lines: file and line, what is wrong, the fix. Add why it matters only when it is not obvious, in one sentence.
+- **Check that the right checks were run:** CONTRIBUTING's table, by what changed, against the description and CI; before the pull request exists, a heavy check CI runs is left to CI.
+- **Scale to the change:** documentation only gets a light review (facts, links, consistency with the code, at most three findings); code, the model, scripts, CI, hooks and data get the full review.
+- **Number the findings continuously across the groups,** so each is answered by one number.
 - **Read in full where a change needs context,** for example the whole class when a restriction changes.
 - **Rank the findings:**
   - **must fix:** a wrong model, a broken rule below, a missing piece the pull request needs;
@@ -54,7 +57,9 @@ The `lint-and-test` workflow fails on these, so a review only needs to look at t
 - **Naming:** classes PascalCase (`TwinShip…` for foundation classes, acronyms in capitals), object properties lowerCamelCase, data properties `tw` + UpperCamelCase + unit suffix (none for dimensionless values, counts, identifiers and dates); labels in sentence case.
 - **Unknown values** are omitted; never `-1` or another sentinel, also not in examples or shapes.
 - **Module boundaries:** each term is in the module `CLAUDE.md` gives it; vessel- or engine-specific individuals (engine modes, speed bins, draft and trim modes) are instance data, not part of the shared modules. No obsolete module is created or referenced.
-- **VesselAI:** never imported, no `owl:equivalentClass` or `skos:closeMatch`; only `rdfs:seeAlso` or `skos:relatedMatch`.
+- **Top ontology:** a new class is placed under an IDO class or a `TwinShip…` foundation class, and the description says which and why. A class with no such parent is a finding.
+- **IDO is the only upper ontology:** no import of, and no `owl:equivalentClass` or `skos:closeMatch` to, a source on another foundation (DUL/DOLCE as in VesselAI, BFO or similar); only `rdfs:seeAlso` or `skos:relatedMatch`. VesselAI is never imported.
+- **Loosened checks:** a change to the allow-lists in `tests/test_repository_rules.py`, or to the local simplified copy of IDO under `model/external/`, is called out in the description and argued: it loosens a check or changes the upper ontology.
 - **SHACL shapes** (`shapes/`) cover new properties where their siblings have shapes, and stay outside the ontology's imports.
 
 ### 4. Standards traceability
