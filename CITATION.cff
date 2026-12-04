@@ -17,8 +17,8 @@ authors:
     given-names: Bård Johan
     affiliation: SINTEF
   - name: TwinShip Consortium
-date-released: 2026-12-01
-version: 0.2.0
+date-released: 2026-12-04
+version: 0.2.1
 license:
   - CC-BY-4.0
   - MIT

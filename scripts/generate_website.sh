@@ -483,7 +483,7 @@ cat > "$OUTPUT_ABS/index.html" << 'EOF'
         </div>
         
         <footer>
-            <p>TwinShip Ontology | Version 0.2.0</p>
+            <p>TwinShip Ontology | Version 0.2.1</p>
             <p style="font-size: 0.9em; margin-top: 10px;">Generated with WIDOCO & WebVOWL</p>
         </footer>
     </div>
