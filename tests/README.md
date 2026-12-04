@@ -87,13 +87,17 @@ can be committed to the public repository and loaded into any GraphDB instance.
 ### Loading test data into GraphDB
 
 ```bash
+# Merge the modules first: the script loads the merged ontology with the data.
+uv run python scripts/merge_modules.py --catalog model/catalog-v001.xml \
+  model/twinship-core.ttl build/twinship-core-complete.ttl
 # Uses GRAPHDB_URL (default http://localhost:7200) and
 # GRAPHDB_TEST_REPO (default vessel-test).
 uv run python scripts/load_test_instances.py
 ```
 
 The script creates the `vessel-test` repository if it does not exist, clears
-any previous data, and loads the TTL into the default graph.
+any previous data, and loads the merged ontology
+(`build/twinship-core-complete.ttl`) and the test data into the default graph.
 
 ### Running CQ tests in strict mode against the test repo
 

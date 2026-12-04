@@ -2,11 +2,14 @@
 """
 Load TwinShip dummy test instances into a GraphDB test repository.
 
-Creates the repository if it does not already exist, then POSTs the
-synthetic test-data TTL from tests/data/twinship-test-instances.ttl
-as the default graph.
+Creates the repository if it does not already exist, clears it, then loads
+the merged ontology (build/twinship-core-complete.ttl) and the synthetic test
+data (tests/data/twinship-test-instances.ttl) into the default graph, so the
+CQ tests see both the schema and the instances.
 
 Usage:
+    uv run python scripts/merge_modules.py --catalog model/catalog-v001.xml \
+        model/twinship-core.ttl build/twinship-core-complete.ttl
     uv run python scripts/load_test_instances.py
 
 Options (environment variables):
@@ -18,8 +21,8 @@ Options (environment variables):
     KEYCLOAK_URL         Keycloak base URL (default: http://localhost:8080)
     KEYCLOAK_REALM       Realm name        (default: twinship)
 
-The script is idempotent: re-running it replaces the existing triples in
-the default graph of the test repository.
+The script is idempotent: re-running it clears the test repository and loads
+both files again.
 """
 
 import json
@@ -36,7 +39,31 @@ from pathlib import Path
 
 GRAPHDB_URL = os.environ.get("GRAPHDB_URL", "http://localhost:7200").rstrip("/")
 TEST_REPO = os.environ.get("GRAPHDB_TEST_REPO", "vessel-test")
-TTL_PATH = Path(__file__).parent.parent / "tests" / "data" / "twinship-test-instances.ttl"
+REPO_ROOT = Path(__file__).parent.parent
+TTL_PATH = REPO_ROOT / "tests" / "data" / "twinship-test-instances.ttl"
+ONTOLOGY_PATH = REPO_ROOT / "build" / "twinship-core-complete.ttl"
+
+# GraphDB 10 takes a repository config as a Turtle file in a multipart form
+REPO_CONFIG = """@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+@prefix rep: <http://www.openrdf.org/config/repository#>.
+@prefix sr: <http://www.openrdf.org/config/repository/sail#>.
+@prefix sail: <http://www.openrdf.org/config/sail#>.
+@prefix graphdb: <http://www.ontotext.com/config/graphdb#>.
+
+[] a rep:Repository ;
+    rep:repositoryID "{repo}" ;
+    rdfs:label "TwinShip synthetic test data" ;
+    rep:repositoryImpl [
+        rep:repositoryType "graphdb:SailRepository" ;
+        sr:sailImpl [
+            sail:sailType "graphdb:Sail" ;
+            graphdb:ruleset "rdfsplus-optimized" ;
+            graphdb:check-for-inconsistencies "false" ;
+            graphdb:disable-sameAs "true" ;
+            graphdb:enable-context-index "true"
+        ]
+    ].
+"""
 
 # ---------------------------------------------------------------------------
 # Auth helpers (shared with conftest.py logic)
@@ -113,29 +140,24 @@ def repo_exists(token: str | None) -> bool:
 
 
 def create_repo(token: str | None) -> None:
-    """Create a basic GraphDB repository using the REST API."""
+    """Create a GraphDB repository from a Turtle config (multipart form, GraphDB 10)."""
     url = f"{GRAPHDB_URL}/rest/repositories"
-    config = {
-        "id": TEST_REPO,
-        "title": "TwinShip synthetic test data",
-        "type": "graphdb",
-        "params": {
-            "repositoryType": {
-                "name": "repositoryType",
-                "label": "Repository type",
-                "value": "file-repository",
-            },
-            "ruleset": {"name": "ruleset", "label": "Ruleset", "value": "rdfsplus-optimized"},
-            "storageFolder": {
-                "name": "storageFolder",
-                "label": "Storage folder",
-                "value": "storage",
-            },
-        },
-    }
-    body = json.dumps(config).encode()
-    code, resp = _request(url, "POST", data=body, content_type="application/json", token=token)
-    if code not in (200, 201):
+    boundary = "twinship-repo-config"
+    config = REPO_CONFIG.replace("{repo}", TEST_REPO)
+    body = (
+        f"--{boundary}\r\n"
+        'Content-Disposition: form-data; name="config"; filename="config.ttl"\r\n'
+        "Content-Type: text/turtle\r\n\r\n"
+        f"{config}\r\n--{boundary}--\r\n"
+    ).encode()
+    code, resp = _request(
+        url,
+        "POST",
+        data=body,
+        content_type=f"multipart/form-data; boundary={boundary}",
+        token=token,
+    )
+    if code not in (200, 201, 204):
         raise RuntimeError(
             f"Failed to create repository '{TEST_REPO}': HTTP {code} — {resp.decode()[:200]}"
         )
@@ -151,10 +173,10 @@ def clear_default_graph(token: str | None) -> None:
 
 
 def load_ttl(ttl_path: Path, token: str | None) -> None:
-    """PUT the TTL file into the default graph."""
+    """POST (add) the TTL file to the default graph."""
     url = f"{GRAPHDB_URL}/repositories/{TEST_REPO}/statements"
     data = ttl_path.read_bytes()
-    code, resp = _request(url, "PUT", data=data, content_type="application/x-turtle", token=token)
+    code, resp = _request(url, "POST", data=data, content_type="application/x-turtle", token=token)
     if code not in (200, 204):
         raise RuntimeError(f"Failed to upload triples: HTTP {code} — {resp.decode()[:200]}")
 
@@ -165,12 +187,16 @@ def load_ttl(ttl_path: Path, token: str | None) -> None:
 
 
 def main() -> None:
-    if not TTL_PATH.exists():
-        print(f"ERROR: test-data file not found: {TTL_PATH}", file=sys.stderr)
-        sys.exit(1)
+    for path in (ONTOLOGY_PATH, TTL_PATH):
+        if not path.exists():
+            print(f"ERROR: file not found: {path}", file=sys.stderr)
+            if path == ONTOLOGY_PATH:
+                print("Merge the modules first (see the usage above).", file=sys.stderr)
+            sys.exit(1)
 
     print(f"GraphDB:   {GRAPHDB_URL}")
     print(f"Repo:      {TEST_REPO}")
+    print(f"Ontology:  {ONTOLOGY_PATH}")
     print(f"Data file: {TTL_PATH}")
     print()
 
@@ -189,9 +215,10 @@ def main() -> None:
         print("  Clearing existing triples from default graph…")
         clear_default_graph(token)
 
-    # Load TTL
-    print(f"  Loading {TTL_PATH.name}…")
-    load_ttl(TTL_PATH, token)
+    # Load the ontology, then the test data
+    for path in (ONTOLOGY_PATH, TTL_PATH):
+        print(f"  Loading {path.name}…")
+        load_ttl(path, token)
     print(f"  Done. Test data loaded into '{TEST_REPO}'.")
     print()
     print("Run CQ tests against the test repository:")
