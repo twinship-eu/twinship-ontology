@@ -1,8 +1,8 @@
 # TwinShip Ontology — Statistics
 
-> **Version:** 0.2.0  
-> **Ontology last updated:** 2026-12-01  
-> **Statistics generated:** 2026-12-01  
+> **Version:** 0.2.1  
+> **Ontology last updated:** 2026-12-04  
+> **Statistics generated:** 2026-12-04  
 > **Source:** `build/twinship-core-complete-docs-viz.ttl`
 
 ## Summary

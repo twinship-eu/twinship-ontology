@@ -6,8 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-04
+
+### Added
+- IMO Compendium (FAL.5/Circ.56) links on eleven datatype properties: voyage start and end times, actual and estimated (IMO0063–IMO0066); departure and arrival port codes (IMO0111, IMO0108); `twFuelSulphurPercentage` (IMO0660); observed drafts `twAftDraftInM` and `twSternDraftInM` (IMO0622), `twForeDraftInM` and `twBowDraftInM` (IMO0621)
+- PAV metadata (`pav:createdOn`, `pav:lastUpdateOn`, `pav:version`) in the statistics, weather-conditions and QUDT vocabulary modules, which had none; it replaces `owl:versionInfo` in the first two
+
 ### Changed
+- The IMO licence note (`dcterms:rights`: quoted IMO definitions remain © IMO and are not covered by CC BY 4.0) also covers the operational context module; the README names all three modules
+- The five ISO definitions in `vessel.ttl` (`twInletAirPressureMaxInHPa`, `twMeCoolingWaterTemperatureInDegC`, `twScavengerAirRecTemperatureInDegC`, `twShaftPowerMaxInKW`, `twShaftTorqueMaxInKnm`) are written in our own words, with the same meaning, because ISO text may not be released under CC BY 4.0; `model/README.md` says so
 - Releases: each tag also gets a GitHub release with the tag's text, so releases can be archived (`CLAUDE.md`)
+
+### Fixed
+- `scripts/align_imo.py --apply` skipped a property when a later property in the file was already annotated; it now checks only the property's own block
+- `scripts/load_test_instances.py` creates the test repository on GraphDB 10 (Turtle config, as the data pipeline does) and loads the merged ontology together with the test data, so the strict CQ run needs no manual loading
+- Typo in the `rdfs:comment` of `twScavengerAirRecTemperatureInDegC`; unused `mcro:` prefix removed from the statistics module
 
 ## [0.2.0] - 2026-12-01
 

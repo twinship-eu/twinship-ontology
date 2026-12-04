@@ -387,9 +387,12 @@ def inject_annotations(
     if not prop_match:
         return ttl_text, False
 
-    # Inspect a window large enough to contain any property block (2000 chars)
+    # Inspect only this property's block: up to the next blank line or the next
+    # top-level declaration, so an annotation on a later property is not seen as ours
     window_start = prop_match.start()
-    window = ttl_text[window_start : window_start + 2000]
+    block_end = re.compile(r"\n\s*\n|\n(?=\S)").search(ttl_text, prop_match.end())
+    window_end = block_end.start() + 1 if block_end else len(ttl_text)
+    window = ttl_text[window_start:window_end]
 
     # Skip if already annotated with any notation
     if "skos:notation" in window:
