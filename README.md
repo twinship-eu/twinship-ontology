@@ -16,7 +16,6 @@ Welcome to the TwinShip Ontology repository! This project provides a modular, ex
 - `examples/` — Synthetic example datasets (withheld until published; only the README is tracked)
 - `tests/`   — pytest test suite: competency question SPARQL tests, SHACL shape checks, repository rules (no `rdfs:domain`, version sync, class restrictions) and KG retrieval queries
 - `tools/`   — Downloaded WIDOCO JAR (gitignored)
-- `papers/`  — SWJ paper planning files (gitignored; local only, never committed)
 
 ## Getting Started
 
