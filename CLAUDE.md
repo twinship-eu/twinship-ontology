@@ -253,7 +253,7 @@ Generated or transient:
 - `build/` — generated, do not edit
 - `docs/website/documentation/` — generated, do not edit
 - `data/` — gitignored working data/cache
-- `papers/` — gitignored; SWJ paper planning/readiness files (local only, never committed)
+- `papers/` — gitignored; local working files, never committed
 
 Setup, scripts, lint:
 
