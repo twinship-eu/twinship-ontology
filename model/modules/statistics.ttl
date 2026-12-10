@@ -450,11 +450,11 @@
     owl:inverseOf :hasEstimation  ;
     rdfs:subPropertyOf :hasProcess .
 
-:hasFeatureContribution a owl:ObjectProperty ;
-    rdfs:label "has feature contribution"@en ;
-    rdfs:comment "Relates a prediction with how features contributed to it."@en ;
-    rdfs:range :FeatureContribution ;
-    rdfs:subPropertyOf :hasInformationObject .
+#:hasFeatureContribution a owl:ObjectProperty ;
+#    rdfs:label "has feature contribution"@en ;
+#    rdfs:comment "Relates a prediction with how features contributed to it."@en ;
+#    rdfs:range :FeatureContribution ;
+#    rdfs:subPropertyOf :hasInformationObject .
 
 # Future development. This has no use currently.    
 #:contributedFeature a owl:ObjectProperty ;
