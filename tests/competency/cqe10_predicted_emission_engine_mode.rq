@@ -18,7 +18,7 @@ SELECT ?voyageLegA ?voyageLegB
 			 ?predictionB ?engineModeB ?emissionRateB
 WHERE {
 	?predictionA a :FuelEmissionRateCo2InGPerHourPrediction ;
-							 :isPredictionForVoyageLeg ?voyageLegA ;
+							 :hasPredictionForVoyageLeg ?voyageLegA ;
 							 :hasAssumption ?assumptionA ;
 							 :hasPredictionResult ?resultA .
 	?assumptionA a :Assumption ;
@@ -33,7 +33,7 @@ WHERE {
 					 :twNumericValue ?emissionRateA .
 
 	?predictionB a :FuelEmissionRateCo2InGPerHourPrediction ;
-							 :isPredictionForVoyageLeg ?voyageLegB ;
+							 :hasPredictionForVoyageLeg ?voyageLegB ;
 							 :hasAssumption ?assumptionB ;
 							 :hasPredictionResult ?resultB .
 	?assumptionB a :Assumption ;

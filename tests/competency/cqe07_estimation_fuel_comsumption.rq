@@ -14,7 +14,7 @@ PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 SELECT ?voyage ?voyageLeg ?estimation ?estimatedFuelConsumption ?feature
 WHERE {
 	?estimation a :Estimation ;
-							:isEstimationForVoyageLeg ?voyageLeg ;
+							:hasEstimationForVoyageLeg ?voyageLeg ;
 							:twNumericValue ?estimatedFuelConsumption .
 	?voyageLeg a :VoyageLeg .
 	?voyage a :Voyage ;

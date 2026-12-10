@@ -16,7 +16,7 @@ SELECT ?vessel ?engine ?prediction ?voyage ?voyageLeg
 			 ?fuelRateMTPerHr ?fuelTotalInMT
 WHERE {
 	?prediction a :Prediction ;
-							:isPredictionForVoyageLeg ?voyageLeg .
+							:hasPredictionForVoyageLeg ?voyageLeg .
 	?voyage a :Voyage ;
 					:hasVoyageLeg ?voyageLeg .
 	?vessel :hasVoyage ?voyage .

@@ -12,7 +12,7 @@ PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 SELECT ?prediction ?model ?version
 WHERE {
 	?prediction a :Prediction ;
-							:wasGeneratedByPredictionProcess ?process .
+							:hasPredictionProcess ?process .
 	?process a :PredictionProcess ;
 					 :hasPerformanceModel ?model .
 	?model a :VesselPerformanceModel ;
