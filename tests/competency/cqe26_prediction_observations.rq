@@ -12,9 +12,9 @@ PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 SELECT ?prediction ?observation
 WHERE {
 		?prediction a ?predictionType ;
-		:wasGeneratedByPredictionProcess ?process .
+		:hasPredictionProcess ?process .
 	?process a :PredictionProcess ;
-		:usesObservation ?observation .
+		:hasObservation ?observation .
 	?observation a :Observation .	
 	?predictionType rdfs:subClassOf :Prediction .
 }

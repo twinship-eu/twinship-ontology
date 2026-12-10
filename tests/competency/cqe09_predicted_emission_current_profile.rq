@@ -24,7 +24,7 @@ WHERE {
             :hasVoyageLeg ?voyageLeg .
 
     ?prediction a :FuelEmissionRateCo2InGPerHourPrediction ;
-                :isPredictionForVoyageLeg ?voyageLeg ;
+                :hasPredictionForVoyageLeg ?voyageLeg ;
                 :hasPredictionResult ?predictionResult ;
                 :hasAssumption ?assumption .
 

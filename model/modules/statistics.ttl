@@ -52,21 +52,18 @@
     rdfs:label "Vessel Performance Model"@en ;
     rdfs:comment "A parameterized statistical model or algorithm artifact. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipInformationObject , 
-        [ a owl:Restriction ; owl:onProperty :trainedOnDataset          ; owl:someValuesFrom :Dataset       ],
+        [ a owl:Restriction ; owl:onProperty :hasTrainingDataset          ; owl:someValuesFrom :Dataset       ],
         [ a owl:Restriction ; owl:onProperty :twDocumentationSummary    ; owl:someValuesFrom xsd:string   ],
         [ a owl:Restriction ; owl:onProperty :hasModelCard              ; owl:someValuesFrom :ModelCard     ] .
 
-# Has feature such as FC, Power, EmissionCO2, ...
 :Prediction a owl:Class ;
     rdfs:label "Prediction"@en ;
     rdfs:comment "A model output forecasting future states or values. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipInformationObject ,
-        [ a owl:Restriction ; owl:onProperty :wasGeneratedByPredictionProcess   ; owl:someValuesFrom :PredictionProcess ] ,
-        [ a owl:Restriction ; owl:onProperty :predictsFeature                   ; owl:someValuesFrom :TwinShipInformationObject   ] ,
+        [ a owl:Restriction ; owl:onProperty :hasPredictionProcess              ; owl:someValuesFrom :PredictionProcess ] ,
         [ a owl:Restriction ; owl:onProperty :hasPredictionResult               ; owl:someValuesFrom :PredictionResult  ] ,
-        [ a owl:Restriction ; owl:onProperty :isPredictionForVoyageLeg          ; owl:someValuesFrom :VoyageLeg         ] ,
-        [ a owl:Restriction ; owl:onProperty :hasAssumption                     ; owl:someValuesFrom :Assumption         ] ,
-        [ a owl:Restriction ; owl:onProperty :hasFeatureContribution            ; owl:someValuesFrom :FeatureContribution ] .
+        [ a owl:Restriction ; owl:onProperty :hasPredictionForVoyageLeg          ; owl:someValuesFrom :VoyageLeg         ] ,
+        [ a owl:Restriction ; owl:onProperty :hasAssumption                     ; owl:someValuesFrom :Assumption         ] .
 
 :FuelConsumptionRateMTPerHrPrediction a owl:Class ;
     rdfs:label "Fuel Consumption Rate Prediction"@en ;
@@ -88,10 +85,7 @@
     rdfs:label "Prediction Result"@en ;
     rdfs:comment "Contains the result from a prediction. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipInformationObject ,
-        [ a owl:Restriction ; owl:onProperty :twNumericValue           ; owl:someValuesFrom xsd:decimal    ]  ,
-        [ a owl:Restriction ; owl:onProperty :twConfidenceLevelValue   ; owl:someValuesFrom xsd:decimal    ]  ,
-        [ a owl:Restriction ; owl:onProperty :twLowerBoundValue        ; owl:someValuesFrom xsd:decimal    ]  ,
-        [ a owl:Restriction ; owl:onProperty :twUpperBoundValue        ; owl:someValuesFrom xsd:decimal    ]  .
+        [ a owl:Restriction ; owl:onProperty :twNumericValue           ; owl:someValuesFrom xsd:decimal    ]  .
 
 # JIT / Early arrivals not added yet.
 # Engine operational mode = engine mode.
@@ -106,24 +100,24 @@
             [ a owl:Restriction ; owl:onProperty :hasDraftMode          ; owl:someValuesFrom :DraftMode         ] ,
             [ a owl:Restriction ; owl:onProperty :hasDraftTrimMode      ; owl:someValuesFrom :DraftTrimMode     ] ,
             [ a owl:Restriction ; owl:onProperty :twMeanSpeedInKnots    ; owl:someValuesFrom xsd:decimal        ] .
-        
-:FeatureContribution a owl:Class ;
-    rdfs:label "Feature Contribution"@en ;
-    rdfs:comment "The feature contribution for a prediction. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
-    rdfs:subClassOf :TwinShipInformationObject ,
-        [ a owl:Restriction ; owl:onProperty  :contributedFeature           ; owl:someValuesFrom :ObservableQuality ]  ,
-        [ a owl:Restriction ; owl:onProperty  :twContributionValue          ; owl:someValuesFrom xsd:decimal        ]  ,
-        [ a owl:Restriction ; owl:onProperty  :twContributionMethod         ; owl:someValuesFrom xsd:string         ] .
+
+# Future development. This has no use currently.        
+#:FeatureContribution a owl:Class ;
+#    rdfs:label "Feature Contribution"@en ;
+#    rdfs:comment "The feature contribution for a prediction. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
+#    rdfs:subClassOf :TwinShipInformationObject ,
+#        [ a owl:Restriction ; owl:onProperty  :contributedFeature           ; owl:someValuesFrom :ObservableQuality ]  ,
+#        [ a owl:Restriction ; owl:onProperty  :twContributionValue          ; owl:someValuesFrom xsd:decimal        ]  ,
+#        [ a owl:Restriction ; owl:onProperty  :twContributionMethod         ; owl:someValuesFrom xsd:string         ] .
 
 :Estimation a owl:Class ;
     rdfs:label "Estimation"@en ;
     rdfs:comment "A value representing a current or past state, derived from observations, calculations, or a statistical model. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipInformationObject , 
-        [ a owl:Restriction ; owl:onProperty :wasGeneratedByEstimationProcess   ; owl:someValuesFrom :EstimationProcess ]  ,
-        [ a owl:Restriction ; owl:onProperty :estimatesFeature                  ; owl:someValuesFrom :TwinShipInformationObject   ] ,
+        [ a owl:Restriction ; owl:onProperty :hasEstimationProcess   ; owl:someValuesFrom :EstimationProcess ]  ,
         [ a owl:Restriction ; owl:onProperty :hasPerformanceStatistics          ; owl:someValuesFrom :VesselPerformanceStatistics    ] ,
         [ a owl:Restriction ; owl:onProperty :twNumericValue                    ; owl:someValuesFrom xsd:decimal        ] ,
-        [ a owl:Restriction ; owl:onProperty :isEstimationForVoyageLeg          ; owl:someValuesFrom :VoyageLeg         ] .
+        [ a owl:Restriction ; owl:onProperty :hasEstimationForVoyageLeg          ; owl:someValuesFrom :VoyageLeg         ] .
 
 # #################################################################
 # #
@@ -161,7 +155,7 @@
     dcterms:description "Act of carrying out an (Observation) Procedure to estimate or calculate a value of a property of a FeatureOfInterest. Links to a Sensor to describe what made the Observation and how; links to an ObservableProperty to describe what the result is an estimate of, and to a FeatureOfInterest to detail what that property was associated with." ;
     dcterms:source <http://www.w3.org/ns/sosa/Observation> ;
     rdfs:subClassOf :TwinShipProcess ,
-        [ a owl:Restriction ; owl:onProperty :twObservedQuality         ; owl:someValuesFrom :ObservableQuality ],
+        [ a owl:Restriction ; owl:onProperty :hasObservedQuality         ; owl:someValuesFrom :ObservableQuality ],
         [ a owl:Restriction ; owl:onProperty :twObservationResultTime   ; owl:someValuesFrom xsd:dateTime       ],
         [ a owl:Restriction ; owl:onProperty :hasObservationResult      ; owl:someValuesFrom :ObservationResult ] .
 
@@ -169,7 +163,7 @@
     rdfs:label "Prediction Process"@en ;
     rdfs:comment "The process of executing a prediction. Extends TwinShipProcess in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipProcess , 
-        [ a owl:Restriction ; owl:onProperty :usesObservation ; owl:someValuesFrom :Observation ],
+        [ a owl:Restriction ; owl:onProperty :hasObservation ; owl:someValuesFrom :Observation ],
         [ a owl:Restriction ; owl:onProperty :hasPerformanceStatistics  ; owl:someValuesFrom :VesselPerformanceStatistics   ] ,
         [ a owl:Restriction ; owl:onProperty :hasPerformanceModel       ; owl:someValuesFrom :VesselPerformanceModel        ],
         [ a owl:Restriction ; owl:onProperty :twExecutionTime           ; owl:someValuesFrom xsd:dateTime   ],
@@ -179,7 +173,7 @@
     rdfs:label "Estimation Process"@en ;
     rdfs:comment "The process of executing an estimation. Extends TwinShipProcess in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipProcess , 
-        [ a owl:Restriction ; owl:onProperty :usesObservation   ; owl:someValuesFrom :Observation   ],
+        [ a owl:Restriction ; owl:onProperty :hasObservation   ; owl:someValuesFrom :Observation   ],
         [ a owl:Restriction ; owl:onProperty :hasPerformanceStatistics  ; owl:someValuesFrom :VesselPerformanceStatistics    ] ,
         [ a owl:Restriction ; owl:onProperty :twExecutionTime   ; owl:someValuesFrom xsd:dateTime   ],
         [ a owl:Restriction ; owl:onProperty :hasEstimation     ; owl:someValuesFrom :Estimation    ] .
@@ -197,7 +191,7 @@
     dcterms:description "The Model Card (MC) is the document designed for transparent reporting of AI model provenance, usage, and ethics-informed evaluation. A report that details characteristics of machine learning model to supplement its release to the public." ;
     dcterms:source <http://purl.obolibrary.org/obo/MCRO_0000001> ;
     rdfs:subClassOf :TwinShipInformationObject , 
-        [ a owl:Restriction ; owl:onProperty :documentsModel    ; owl:someValuesFrom [ a owl:Class ;  owl:unionOf (
+        [ a owl:Restriction ; owl:onProperty :hasModel    ; owl:someValuesFrom [ a owl:Class ;  owl:unionOf (
                                                                                         :VesselPerformanceStatistics 
                                                                                         :VesselPerformanceModel     ) 
                                                                                     ] ] ,
@@ -350,7 +344,7 @@
     dcterms:description "Information about the data that was used to develop the model" ;
     dcterms:source <http://purl.obolibrary.org/obo/MCRO_0000006> ;
     rdfs:subClassOf :TwinShipInformationObject ,
-        [ a owl:Restriction ; owl:onProperty :describesDataset ; owl:someValuesFrom :Dataset ] .
+        [ a owl:Restriction ; owl:onProperty :hasDescriptionForDataset ; owl:someValuesFrom :Dataset ] .
 
 :EvaluationDataInformation a owl:Class ;
     rdfs:label "Evaluation Data Information"@en ;
@@ -409,8 +403,8 @@
     rdfs:range :ObservationResult ;
     rdfs:subPropertyOf :hasInformationObject .
 
-:twObservedQuality a owl:ObjectProperty ;
-    rdfs:label "observed quality"@en ;
+:hasObservedQuality a owl:ObjectProperty ;
+    rdfs:label "has observed quality"@en ;
     rdfs:comment "Relates an observation to the quality observed by the sensor."@en ;
     skos:altLabel "observedProperty" ;
     dcterms:description "Relation linking an Observation to the property that was observed. The ObservableProperty should be a property of the FeatureOfInterest (linked by hasFeatureOfInterest) of this Observation." ;
@@ -418,33 +412,21 @@
     rdfs:range :TwinShipQuality ;
     rdfs:subPropertyOf :hasQuality .
 
-:predictsFeature a owl:ObjectProperty ;
-    rdfs:label "predicts quality"@en ;
-    rdfs:comment "Relates a prediction to the feature predicted by the prediction process."@en ;
-    rdfs:range :TwinShipInformationObject ;
-    rdfs:subPropertyOf :hasInformationObject .
-
-:isPredictionForVoyageLeg a owl:ObjectProperty ;
-    rdfs:label "is prediction for voyage leg"@en ;
+:hasPredictionForVoyageLeg a owl:ObjectProperty ;
+    rdfs:label "has prediction for voyage leg"@en ;
     rdfs:comment "Relates a prediction to the voyage leg related to it."@en ;
     rdfs:range :VoyageLeg ;
     rdfs:subPropertyOf :hasProcess .
 
-:estimatesFeature a owl:ObjectProperty ;
-    rdfs:label "estimates quality"@en ;
-    rdfs:comment "Relates an estimation to the feature estimated."@en ;
-    rdfs:range :TwinShipInformationObject ;
-    rdfs:subPropertyOf :hasInformationObject .
-
-:isEstimationForVoyageLeg a owl:ObjectProperty ;
-    rdfs:label "is estimation for voyage leg"@en ;
+:hasEstimationForVoyageLeg a owl:ObjectProperty ;
+    rdfs:label "has estimation for voyage leg"@en ;
     rdfs:comment "Relates an estimation to the voyage leg related to it."@en ;
     rdfs:range :VoyageLeg ;
     rdfs:subPropertyOf :hasProcess .
 
 :hasPrediction a owl:ObjectProperty ;
     rdfs:label "has prediction"@en ;
-    rdfs:comment "Relates a prediction process to a prediction result."@en ;
+    rdfs:comment "Relates a prediction process to a prediction."@en ;
     rdfs:range :Prediction ;
     rdfs:subPropertyOf :hasProcess .
 
@@ -454,15 +436,15 @@
     rdfs:range :Estimation ;
     rdfs:subPropertyOf :hasProcess .
 
-:wasGeneratedByPredictionProcess a owl:ObjectProperty ;
-    rdfs:label "was generated by prediction process"@en ;
+:hasPredictionProcess a owl:ObjectProperty ;
+    rdfs:label "has prediction process"@en ;
     rdfs:comment "Relates prediction to the prediction process it was generated by. Invers of 'has prediction'."@en ;
     rdfs:range :PredictionProcess ;
     owl:inverseOf :hasPrediction  ;
     rdfs:subPropertyOf :hasProcess .
 
-:wasGeneratedByEstimationProcess a owl:ObjectProperty ;
-    rdfs:label "was generated by"@en ;
+:hasEstimationProcess a owl:ObjectProperty ;
+    rdfs:label "has estimation process"@en ;
     rdfs:comment "Relates estimation to the estimation process it was generated by. Invers of 'has estimation'."@en ;
     rdfs:range :EstimationProcess ;
     owl:inverseOf :hasEstimation  ;
@@ -474,20 +456,21 @@
     rdfs:range :FeatureContribution ;
     rdfs:subPropertyOf :hasInformationObject .
 
-:contributedFeature a owl:ObjectProperty ;
-    rdfs:label "contributed feature"@en ;
-    rdfs:comment "Relates the feature contribution analysis with the an observable feature quality."@en ;
-    rdfs:range :ObservableQuality ;
-    rdfs:subPropertyOf :hasInformationObject .
+# Future development. This has no use currently.    
+#:contributedFeature a owl:ObjectProperty ;
+#    rdfs:label "contributed feature"@en ;
+#    rdfs:comment "Relates the feature contribution analysis with the an observable feature quality."@en ;
+#    rdfs:range :ObservableQuality ;
+#    rdfs:subPropertyOf :hasInformationObject .
 
-:usesObservation a owl:ObjectProperty ;
-    rdfs:label "uses observation"@en ;
+:hasObservation a owl:ObjectProperty ;
+    rdfs:label "has observation"@en ;
     rdfs:comment "Relationship between an entity and the observation used for a process."@en ;
     rdfs:range :Observation ;
     rdfs:subPropertyOf :hasInformationObject .
 
-:trainedOnDataset a owl:ObjectProperty ;
-    rdfs:label "trained on dataset"@en ;
+:hasTrainingDataset a owl:ObjectProperty ;
+    rdfs:label "has training dataset"@en ;
     rdfs:comment "Relationship between a model and the dataset used for training the model."@en ;
     rdfs:range :TrainingData ;
     rdfs:subPropertyOf :hasInformationObject .
@@ -526,11 +509,11 @@
     rdfs:label "has model card"@en ;
     rdfs:comment "Relates a model to its documentation collected in a model card."@en ;
     rdfs:range :ModelCard ;
-    owl:inverseOf :documentsModel  ;
+    owl:inverseOf :hasModel  ;
     rdfs:subPropertyOf :hasInformationObject .
 
-:documentsModel a owl:ObjectProperty ;
-    rdfs:label "documents model"@en ;
+:hasModel a owl:ObjectProperty ;
+    rdfs:label "has model"@en ;
     rdfs:comment "Relates a model to its documentation collected in a model card."@en ;
     rdfs:range [ rdf:type owl:Class ;
                     owl:unionOf ( :VesselPerformanceStatistics :VesselPerformanceModel )
@@ -548,8 +531,8 @@
     rdfs:range :VersionNumber ;
     rdfs:subPropertyOf :hasInformationObject .
 
-:describesDataset a owl:ObjectProperty ;
-    rdfs:label "describes dataset"@en ;
+:hasDescriptionForDataset a owl:ObjectProperty ;
+    rdfs:label "has description for dataset"@en ;
     rdfs:comment "Relates the dataset documentation section to its dataset."@en ;
     rdfs:range :Dataset ;
     rdfs:subPropertyOf :hasInformationObject .
@@ -590,7 +573,7 @@
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twEvaluationSlice a owl:DatatypeProperty ;
-    rdfs:label "has evaluation slice"@en ;
+    rdfs:label "Evaluation slice"@en ;
     rdfs:comment "Contains data partitioning for the evaluation model such as e.g. “main engine”, “auxiliary engine”, “Beaufort ≥ 6”."@en ;
     skos:notation "MCRO_0000051" ;
     skos:altLabel "slice" ;
@@ -600,7 +583,7 @@
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twDocumentationSummary a owl:DatatypeProperty ;
-    rdfs:label "has documentation summary"@en ;
+    rdfs:label "Documentation summary"@en ;
     rdfs:comment "Contains a summary of a model entities”."@en ;
     skos:notation "MCRO_0000048" ;
     skos:altLabel "overview" ;
@@ -616,7 +599,7 @@
 # #################################################################
 
 :twObservationResultTime a owl:DatatypeProperty ;
-    rdfs:label "has observation result time"@en ;
+    rdfs:label "Observation result time"@en ;
     rdfs:comment "The observation result time is the instant of time when the Observation was completed."@en ;
     skos:altLabel "resultTime" ;
     dcterms:description "The result time is the instant of time when the Observation, Actuation or Sampling activity was completed." ;
@@ -625,43 +608,27 @@
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twExecutionTime a owl:DatatypeProperty ;
-    rdfs:label "has execution process time"@en ;
+    rdfs:label "Execution process time"@en ;
     rdfs:comment "The time when the execution process was completed."@en ;
     rdfs:range xsd:dateTime ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twNumericValue a owl:DatatypeProperty ;
-    rdfs:label "has numeric value"@en ;
+    rdfs:label "Numeric value"@en ;
     rdfs:comment "The numeric value as a result of a prediction."@en ;
     rdfs:range xsd:decimal ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twLowerBoundValue a owl:DatatypeProperty ;
-    rdfs:label "has lower bound value"@en ;
-    rdfs:comment "The lowerbound for a numberic result of a prediction."@en ;
-    rdfs:range xsd:decimal ;
-    rdfs:subPropertyOf :TwinShipDataProperties .
+# Future development. This has no use currently. 
+#:twContributionValue a owl:DatatypeProperty ;
+#    rdfs:label "has contribution value"@en ;
+#    rdfs:comment "Contains the value a feature quality has contributed to a prediction."@en ;
+#    rdfs:range xsd:decimal ;
+#    rdfs:subPropertyOf :TwinShipDataProperties .
 
-:twUpperBoundValue a owl:DatatypeProperty ;
-    rdfs:label "has upper bound value"@en ;
-    rdfs:comment "The upperbound for a numberic result of a prediction."@en ;
-    rdfs:range xsd:decimal ;
-    rdfs:subPropertyOf :TwinShipDataProperties .
-
-:twConfidenceLevelValue a owl:DatatypeProperty ;
-    rdfs:label "has confidence level value"@en ;
-    rdfs:comment "The confidence level value for a numberic result of a prediction."@en ;
-    rdfs:range xsd:decimal ;
-    rdfs:subPropertyOf :TwinShipDataProperties .
-
-:twContributionValue a owl:DatatypeProperty ;
-    rdfs:label "has contribution value"@en ;
-    rdfs:comment "Contains the value a feature quality has contributed to a prediction."@en ;
-    rdfs:range xsd:decimal ;
-    rdfs:subPropertyOf :TwinShipDataProperties .
-
-:twContributionMethod  a owl:DatatypeProperty ;
-    rdfs:label "has feature contribution method"@en ;
-    rdfs:comment "Describes the method used for analysing the feature contribution."@en ;
-    rdfs:range xsd:string ;
-    rdfs:subPropertyOf :TwinShipDataProperties .
+# Future development. This has no use currently. 
+#:twContributionMethod  a owl:DatatypeProperty ;
+#    rdfs:label "has feature contribution method"@en ;
+#    rdfs:comment "Describes the method used for analysing the feature contribution."@en ;
+#    rdfs:range xsd:string ;
+#    rdfs:subPropertyOf :TwinShipDataProperties .

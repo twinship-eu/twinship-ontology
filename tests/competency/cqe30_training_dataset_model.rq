@@ -12,7 +12,7 @@ PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 SELECT ?model ?dataset
 WHERE {
 	?model a :VesselPerformanceModel ;
-				 :trainedOnDataset ?dataset .
+				 :hasTrainingDataset ?dataset .
 	?dataset a :TrainingData .
 }
 ORDER BY ?model ?dataset

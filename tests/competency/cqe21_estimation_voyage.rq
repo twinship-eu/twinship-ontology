@@ -12,7 +12,7 @@ PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 SELECT ?estimation ?voyageLeg ?voyage
 WHERE {
 	?estimation a :Estimation ;
-							:isEstimationForVoyageLeg ?voyageLeg .
+							:hasEstimationForVoyageLeg ?voyageLeg .
 	?voyageLeg a :VoyageLeg .
 	?voyage a :Voyage ;
 					 :hasVoyageLeg ?voyageLeg .
