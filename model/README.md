@@ -113,7 +113,7 @@ build/                          # Auto-generated build artifacts (gitignored)
 
 7. **modules/statistics.ttl** — TwinShip-native estimation, prediction, and statistical model concepts
    - Statistical classes: `VesselPerformanceStatistics`, `VesselPerformanceModel`
-   - Prediction/estimation: `Prediction`, `PredictionProcess`, `PredictionResult`, `Estimation`, `EstimationProcess`, `Assumption`, `FeatureContribution`
+   - Prediction/estimation: `Prediction`, `PredictionProcess`, `PredictionResult`, `Estimation`, `EstimationProcess`, `Assumption`
    - Observation: `Observation`, `ObservableQuality`, `ObservationResult` (aligned to the W3C SOSA vocabulary)
    - Model Card documentation classes (aligned to the OBO Model Card Report Ontology, MCRO): `ModelCard`, `ModelDetailSection`, `ConsiderationInformationSection`, `ModelParameterSection`, `ResultSection`, `DatasetInformationSection`, `TrainingData`, `EvaluationData`, and related sections
    - Model Card data properties (`tw` convention): `twAlgorithm`, `twConfidenceIntervalValue`, `twMetricValue`, `twEvaluationSlice`, `twDocumentationSummary`
@@ -341,7 +341,7 @@ https://twin-ship.eu/twinship/qudt-vocabulary
 https://twin-ship.eu/twinship/core
 ```
 
-Version IRIs append `/<semver>`, e.g., `https://twin-ship.eu/twinship/base/0.2.1`.
+Version IRIs append `/<semver>`, e.g., `https://twin-ship.eu/twinship/base/0.3.0`.
 
 ## Upper Ontology (TOP)
 
@@ -398,9 +398,9 @@ The `modules/` directory contains five fully implemented modules. To add a new m
 
 ## Version Information
 
-- **Version**: 0.2.1
+- **Version**: 0.3.0
 - **Created**: 2025-01-21
-- **Last Updated**: 2026-12-04
+- **Last Updated**: 2026-12-21
 
 ## Usage Examples
 

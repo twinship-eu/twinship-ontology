@@ -11,17 +11,17 @@
 
 <https://twin-ship.eu/twinship/statistics> a owl:Ontology ;
     rdfs:label "TwinShip Statistics Module" ;
-    owl:versionIRI <https://twin-ship.eu/twinship/statistics/0.2.1> ;
+    owl:versionIRI <https://twin-ship.eu/twinship/statistics/0.3.0> ;
     dcterms:title "TwinShip Statistics Module"@en ;
     dcterms:description "This module defines TwinShip-native estimation, prediction, and statistical model concepts for vessel operational analysis. The module does not import VesselAI or DUL. "@en ;
     dcterms:creator "TwinShip Project" ;
     dcterms:created "2026-06-22"^^xsd:date ;
-    dcterms:modified "2026-12-04"^^xsd:date ;
+    dcterms:modified "2026-12-21"^^xsd:date ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rightsHolder "TwinShip Consortium" ;
     pav:createdOn "2026-06-22T00:00:00+00:00"^^xsd:dateTime ;
-    pav:lastUpdateOn "2026-12-04T00:00:00+00:00"^^xsd:dateTime ;
-    pav:version "0.2.1" ;
+    pav:lastUpdateOn "2026-12-21T00:00:00+00:00"^^xsd:dateTime ;
+    pav:version "0.3.0" ;
     owl:imports <https://twin-ship.eu/twinship/base>,
         <https://twin-ship.eu/twinship/operational-modes>,
         <https://twin-ship.eu/twinship/operational-context>,
@@ -29,9 +29,6 @@
     rdfs:comment "TwinShip-native estimation, prediction and statistical models module. This module does not import VesselAI, DUL, GeoSPARQL, or OWL-Time."@en .
 
 
-# NEED TO ADD:
-# :twModelParameter     : Represents coefficients, mean, standard deviation, bounds, breakpoints, etc., doesnt this fit in to Model card parameter "Parameter"
-# Look over if these classes should exist since they don't have CQ and are nisch to certain model: twLowerBoundValue, twUpperBoundValue, twConfidenceLevelValue
 # #################################################################
 # #
 # #    Classes — Information / Statistical Object Classes
@@ -52,7 +49,7 @@
     rdfs:label "Vessel Performance Model"@en ;
     rdfs:comment "A parameterized statistical model or algorithm artifact. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipInformationObject , 
-        [ a owl:Restriction ; owl:onProperty :hasTrainingDataset          ; owl:someValuesFrom :Dataset       ],
+        [ a owl:Restriction ; owl:onProperty :hasTrainingDataset          ; owl:someValuesFrom :TrainingData  ],
         [ a owl:Restriction ; owl:onProperty :twDocumentationSummary    ; owl:someValuesFrom xsd:string   ],
         [ a owl:Restriction ; owl:onProperty :hasModelCard              ; owl:someValuesFrom :ModelCard     ] .
 
@@ -75,7 +72,6 @@
     rdfs:comment "A model output forecasting total fuel consumption in MT. Subclass of Prediction in TwinShip ontology. "@en ;
     rdfs:subClassOf :Prediction .
 
-# Not sure if this should be a relevant prediction or if the prediction is FuelConsumptionTotalInMTPrediction * twFuelEmissionFactorCo2InGPerKgFuel and therefore be an estimation instead of a fuel in kg prediction?
 :FuelEmissionRateCo2InGPerHourPrediction a owl:Class ;
     rdfs:label "Fuel Emission Rate CO2 Prediction"@en ;
     rdfs:comment "A model output forecasting fuel emission rate for CO2 in grams per hour. Subclass of Prediction in TwinShip ontology. "@en ;
@@ -87,9 +83,6 @@
     rdfs:subClassOf :TwinShipInformationObject ,
         [ a owl:Restriction ; owl:onProperty :twNumericValue           ; owl:someValuesFrom xsd:decimal    ]  .
 
-# JIT / Early arrivals not added yet.
-# Engine operational mode = engine mode.
-# Trimmode has no individuals so maybe just have drafttrimmode? Needs modification from core ontology.
 :Assumption a owl:Class ;
     rdfs:label "Assumption"@en ;
     rdfs:comment "Contains the operational modes or operational context assumed for a prediction. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
@@ -124,7 +117,7 @@
 # #    Classes — Observation / Quality Classes
 # #
 # #################################################################
-# Reuse from SOAS observation. Add sensor if relevant and to restriction-based modelling here.
+# Observation classes aligned to the W3C SOSA observation pattern.
 :ObservableQuality a owl:Class ;
     rdfs:label "Observable Quality"@en ;
     rdfs:comment "The quality observed by a sensor in the vessel. Extends TwinShipQuality in the IDO-aligned TwinShip ontology. "@en ;
@@ -428,13 +421,13 @@
     rdfs:label "has prediction"@en ;
     rdfs:comment "Relates a prediction process to a prediction."@en ;
     rdfs:range :Prediction ;
-    rdfs:subPropertyOf :hasProcess .
+    rdfs:subPropertyOf :hasInformationObject .
 
 :hasEstimation a owl:ObjectProperty ;
     rdfs:label "has estimation"@en ;
     rdfs:comment "Relates a estimation process to a estimation result."@en ;
     rdfs:range :Estimation ;
-    rdfs:subPropertyOf :hasProcess .
+    rdfs:subPropertyOf :hasInformationObject .
 
 :hasPredictionProcess a owl:ObjectProperty ;
     rdfs:label "has prediction process"@en ;
@@ -467,7 +460,7 @@
     rdfs:label "has observation"@en ;
     rdfs:comment "Relationship between an entity and the observation used for a process."@en ;
     rdfs:range :Observation ;
-    rdfs:subPropertyOf :hasInformationObject .
+    rdfs:subPropertyOf :hasProcess .
 
 :hasTrainingDataset a owl:ObjectProperty ;
     rdfs:label "has training dataset"@en ;
@@ -514,7 +507,7 @@
 
 :hasModel a owl:ObjectProperty ;
     rdfs:label "has model"@en ;
-    rdfs:comment "Relates a model to its documentation collected in a model card."@en ;
+    rdfs:comment "Relates a model card to the model or statistics it documents."@en ;
     rdfs:range [ rdf:type owl:Class ;
                     owl:unionOf ( :VesselPerformanceStatistics :VesselPerformanceModel )
                 ]  ;

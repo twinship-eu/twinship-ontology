@@ -1,37 +1,34 @@
 # TwinShip Ontology — Statistics
 
-> **Version:** 0.2.1  
-> **Ontology last updated:** 2026-12-04  
-> **Statistics generated:** 2026-12-04  
+> **Version:** 0.3.0  
+> **Ontology last updated:** 2026-12-21  
+> **Statistics generated:** 2026-12-21  
 > **Source:** `build/twinship-core-complete-docs-viz.ttl`
 
 ## Summary
 
 | Metric              | Count | Illustrative examples |
 | ------------------- | ----- | --------------------- |
-| Classes             | 213   | TwinShipInformationObject<br>Voyage<br>VoyageLeg<br>TwinShipInanimatePhysicalObject<br>Boiler<br>MainEngineSystem<br>Fuel<br>Maneuvering<br>EmergencyEquipment<br>PropellerSystem |
-| Object properties   | 88    | hasInformationObject<br>twinshipObjectProperties<br>hasQuality<br>hasProcess<br>hasWeatherCondition<br>partOf<br>connectedTo<br>documentsModel<br>hasComponent<br>hasEstimation |
-| Data properties     | 247   | twDocumentationSummary<br>twMeanSpeedInKnots<br>twNumericValue<br>twCommonFuelMode<br>twDieselEnginePowerMaxInKW<br>twDieselEngineSpeedInRevPerMin<br>twDistanceInNm<br>twEngineLoadPercentage<br>twEngineSpeedInRevPerMin<br>twEstimatedMeanFuelConsumption |
+| Classes             | 212   | TwinShipInformationObject<br>Voyage<br>VoyageLeg<br>TwinShipInanimatePhysicalObject<br>Boiler<br>MainEngineSystem<br>Fuel<br>Maneuvering<br>EmergencyEquipment<br>PropellerSystem |
+| Object properties   | 84    | hasInformationObject<br>twinshipObjectProperties<br>hasQuality<br>hasProcess<br>hasWeatherCondition<br>partOf<br>connectedTo<br>hasComponent<br>hasEstimation<br>hasLoadingCondition |
+| Data properties     | 242   | twDocumentationSummary<br>twMeanSpeedInKnots<br>twNumericValue<br>twCommonFuelMode<br>twDieselEnginePowerMaxInKW<br>twDieselEngineSpeedInRevPerMin<br>twDistanceInNm<br>twEngineLoadPercentage<br>twEngineSpeedInRevPerMin<br>twEstimatedMeanFuelConsumption |
 | Imported ontologies | 5     | IDO (LIS14)<br>PAV<br>QUDT QuantityKind<br>QUDT Unit<br>qudt-vocabulary |
 
 ## Object Properties
 
-*88 properties — showing 10 examples above*
+*84 properties — showing 10 examples above*
 
 - `componentOf`
 - `connectedTo`
 - `consume`
-- `contributedFeature`
-- `describesDataset`
 - `directlyConnectedTo`
-- `documentsModel`
-- `estimatesFeature`
 - `followsRoute`
 - `hasArrivalPort`
 - `hasAssumption`
 - `hasComponent`
 - `hasCurrentCondition`
 - `hasDeparturePort`
+- `hasDescriptionForDataset`
 - `hasDraftCondition`
 - `hasDraftMode`
 - `hasDraftTrimMode`
@@ -39,15 +36,19 @@
 - `hasEngineMode`
 - `hasEngineSpeedBin`
 - `hasEstimation`
-- `hasFeatureContribution`
+- `hasEstimationForVoyageLeg`
+- `hasEstimationProcess`
 - `hasFrequencyDistribution`
 - `hasFuelConsumptionObservation`
 - `hasFuelConsumptionSummary`
 - `hasInformationObject`
 - `hasLoadingCondition`
 - `hasLoadingPreset`
+- `hasModel`
 - `hasModelCard`
+- `hasObservation`
 - `hasObservationResult`
+- `hasObservedQuality`
 - `hasOperatingState`
 - `hasOperationalProfile`
 - `hasPart`
@@ -55,6 +56,8 @@
 - `hasPerformanceModel`
 - `hasPerformanceStatistics`
 - `hasPrediction`
+- `hasPredictionForVoyageLeg`
+- `hasPredictionProcess`
 - `hasPredictionResult`
 - `hasProcess`
 - `hasQuality`
@@ -83,6 +86,7 @@
 - `hasSpeedBin`
 - `hasSpeedReference`
 - `hasStartWayPoint`
+- `hasTrainingDataset`
 - `hasTrimCondition`
 - `hasTrimMode`
 - `hasVersion`
@@ -91,21 +95,13 @@
 - `hasWaveCondition`
 - `hasWeatherCondition`
 - `hasWindCondition`
-- `isEstimationForVoyageLeg`
-- `isPredictionForVoyageLeg`
 - `observedDuringVoyage`
 - `observedDuringVoyageLeg`
 - `ownedBy`
 - `partOf`
-- `predictsFeature`
 - `summarisesOperatingState`
 - `summarisesVoyage`
-- `trainedOnDataset`
-- `twObservedQuality`
 - `twinshipObjectProperties`
-- `usesObservation`
-- `wasGeneratedByEstimationProcess`
-- `wasGeneratedByPredictionProcess`
 
 ## Imported Ontologies
 

@@ -455,7 +455,7 @@ cat > "$OUTPUT_ABS/index.html" << 'EOF'
             <div class="card">
                 <div class="card-icon">✅</div>
                 <h2>SHACL Shapes</h2>
-                <p>Closed-world validation profile for vessel component instance data. Validate with the ontology as ontology graph and RDFS inference.</p>
+                <p>Closed-world validation profile for vessel and vessel component instance data. Validate with the ontology as ontology graph and RDFS inference.</p>
                 <a href="twinship-shapes.ttl" class="button" download>Download Shapes (Turtle) →</a>
             </div>
         </div>
@@ -483,7 +483,7 @@ cat > "$OUTPUT_ABS/index.html" << 'EOF'
         </div>
         
         <footer>
-            <p>TwinShip Ontology | Version 0.2.1</p>
+            <p>TwinShip Ontology | Version 0.3.0</p>
             <p style="font-size: 0.9em; margin-top: 10px;">Generated with WIDOCO & WebVOWL</p>
         </footer>
     </div>
