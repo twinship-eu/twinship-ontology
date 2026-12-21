@@ -307,7 +307,7 @@ Data property names should ideally be traceable to a recognised maritime standar
 ```turtle
 :twInletAirPressureMaxInHPa a owl:DatatypeProperty ;
     rdfs:label "Inlet air pressure max in hPa" ;
-    rdfs:comment "Maximum inlet air pressure in hectopascals." ;
+    rdfs:comment "Rated maximum inlet air pressure in hectopascals. A static rated or design value, not an observed maximum. The ISO definition (dcterms:description) defines the quantity; this property holds its rated maximum." ;
     skos:notation "ME_AIR_PRS" ;
     skos:altLabel "Main Engine Air Pressure" ;
     dcterms:description "Air pressure at the main engine's air supply, for combustion or other uses, taken at the measuring point specified for the engine's air system." ;
