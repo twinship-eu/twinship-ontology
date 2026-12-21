@@ -1504,7 +1504,7 @@
 
 :twGearboxRatio a owl:DatatypeProperty ;
     rdfs:label "Gearbox ratio" ;
-    rdfs:comment "Gearbox gear ratio as a string (e.g., '3.5:1')." ;
+    rdfs:comment "Gearbox gear ratio as given by the source, in N:1 form (e.g., '3.5:1'). Kept as text because the source may give a range, several ratios or a note (e.g., '1:1 (No Gear)'); use it for display, not for calculation." ;
     rdfs:range xsd:string ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
