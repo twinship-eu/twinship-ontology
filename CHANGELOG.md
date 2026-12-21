@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Labels of `twEvaluationSlice`, `twDocumentationSummary`, `twObservationResultTime`, `twExecutionTime` and `twNumericValue` in sentence case, without "has"
 - `VesselPerformanceModel` requires its `hasTrainingDataset` value to be `TrainingData` (the property's range), not any `Dataset`; `hasModel` comment corrected
 - `hasPrediction` and `hasEstimation` are sub-properties of `hasInformationObject` (their ranges are information objects), and `hasObservation` of `hasProcess` (an `Observation` is a process); before, predictions and estimations were inferred to be processes
+- **Rated values:** the comments of the 40 Max/Min properties of components in `vessel.ttl` say that they hold a static rated or design value, not an observed maximum; where an ISO definition describes the measured quantity, the comment says the property holds its rated maximum; water depth is left for a later decision
+- Seven properties that are not maximum values are no longer sub-properties of `twPowerMaxInKW` or `twSpeedMaxInRevPerMin` but of `TwinShipDataProperties`: `twAUXLDShipServicesPowerInKW`, `twAUXLDHotelLoadPowerInKW`, `twGRSPowerInKW`, `twWASPPowerInKW`, `twALSPowerInKW`, `twDWPowerInKW`, `twEMSHSpeedInRevPerMin`; a query on the two parent properties no longer returns them
 - Competency queries CQE-07 to CQE-10, CQE-20 to CQE-22, CQE-26, CQE-28, CQE-30 and CQE-31 use the new names
 - CQE-12 links the vessel to its voyages and engines and returns the leg's observed fuel mass with the fuel's CH4, CO2 and N2O emission factors, instead of computing CO2 per nautical mile; rows are distinct and the class match follows `rdfs:subClassOf*`
 - Review tiers: the reviewer agent states its effort (Fable, high); a change to documentation only may be reviewed on Sonnet at medium effort (`docs/review-guidelines.md`)
@@ -20,7 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Removed
 - **Breaking:** `predictsFeature`, `estimatesFeature`, `twLowerBoundValue`, `twUpperBoundValue` and `twConfidenceLevelValue` (unfinished; prediction intervals are left for a later version)
 - **Breaking:** `FeatureContribution`, `hasFeatureContribution`, `contributedFeature`, `twContributionValue` and `twContributionMethod` are commented out until they are needed
-- CQE-07 no longer returns the estimated feature, since `estimatesFeature` was removed
+- CQE-07 no longer returns the estimated feature, since `estimatesFeature` was removed; an `Estimation` cannot yet say what it estimates (known limitation)
+
+### Fixed
+- `twEMSHTorqueInKN` label and comment: the values are kilonewton-metres (kN·m), not kilonewtons; the label says kNm
 
 ## [0.2.1] - 2026-12-04
 
