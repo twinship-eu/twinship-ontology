@@ -3,6 +3,7 @@ name: pr-reviewer
 description: Reviews a branch or pull request of this repository against docs/review-guidelines.md and reports findings, without changing anything. Use on every branch before its pull request is opened, given the branch and the draft description (or a pull request's number, for a later review).
 tools: Read, Grep, Glob, Bash
 model: fable
+effort: high
 hooks:
   PreToolUse:
     - matcher: "Bash"
