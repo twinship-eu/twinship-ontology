@@ -7,6 +7,8 @@
 
 # Shapes for voyages, voyage legs, waypoints and their weather, draft and trim conditions
 # (operational-context, weather-conditions and vessel modules).
+# Date-times must carry a timezone (the ontology states them in UTC); without one, the
+# comparison of start and end times is not reliable.
 
 twsh:VoyageShape a sh:NodeShape ;
     sh:targetClass tws:Voyage ;
@@ -67,14 +69,38 @@ twsh:VoyageShape a sh:NodeShape ;
         sh:path tws:twVoyageEstimatedStartTime ;
         sh:maxCount 1 ;
         sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
         sh:lessThanOrEquals tws:twVoyageEstimatedEndTime ;
-        sh:message "Estimated start time must be a single date-time, not after the estimated end time" ;
+        sh:message "Estimated start time must be a single date-time with a timezone, not after the estimated end time" ;
     ] ;
     sh:property [
         sh:path tws:twVoyageEstimatedEndTime ;
         sh:maxCount 1 ;
         sh:datatype xsd:dateTime ;
-        sh:message "Estimated end time must be a single date-time" ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "Estimated end time must be a single date-time with a timezone" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageActualStartTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:lessThanOrEquals tws:twVoyageActualEndTime ;
+        sh:message "Actual start time must be a single date-time with a timezone, not after the actual end time" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageActualEndTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "Actual end time must be a single date-time with a timezone" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageDurationInHours ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Voyage duration must be a single non-negative number" ;
     ] ;
     sh:property [
         sh:path tws:twDistanceInNm ;
@@ -93,12 +119,23 @@ twsh:VoyageShape a sh:NodeShape ;
 
 twsh:VoyageLegShape a sh:NodeShape ;
     sh:targetClass tws:VoyageLeg ;
+    # The leg may be linked from its voyage (hasVoyageLeg), to it (observedDuringVoyage), or both.
+    sh:or (
+        [ sh:path tws:observedDuringVoyage ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath tws:hasVoyageLeg ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "Voyage leg must belong to a voyage (hasVoyageLeg or observedDuringVoyage)" ;
     sh:property [
         sh:path tws:observedDuringVoyage ;
-        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class tws:Voyage ;
-        sh:message "Voyage leg must belong to exactly one voyage" ;
+        sh:message "Voyage leg must be observed during at most one voyage" ;
+    ] ;
+    sh:property [
+        sh:path [ sh:inversePath tws:hasVoyageLeg ] ;
+        sh:maxCount 1 ;
+        sh:class tws:Voyage ;
+        sh:message "Voyage leg must be a leg of at most one voyage" ;
     ] ;
     sh:property [
         sh:path tws:hasStartWayPoint ;
@@ -130,6 +167,16 @@ twsh:VoyageLegShape a sh:NodeShape ;
         sh:path tws:hasWeatherCondition ;
         sh:class tws:WeatherCondition ;
         sh:message "Weather condition must be a weather condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasDraftCondition ;
+        sh:class tws:DraftCondition ;
+        sh:message "Draft condition must be a draft condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasTrimCondition ;
+        sh:class tws:TrimCondition ;
+        sh:message "Trim condition must be a trim condition" ;
     ] ;
     sh:property [
         sh:path tws:twDistanceInNm ;
@@ -170,7 +217,8 @@ twsh:WayPointShape a sh:NodeShape ;
         sh:path tws:twWayPointTimestamp ;
         sh:maxCount 1 ;
         sh:datatype xsd:dateTime ;
-        sh:message "Waypoint timestamp must be a single date-time" ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "Waypoint timestamp must be a single date-time with a timezone" ;
     ] .
 
 twsh:PortShape a sh:NodeShape ;
@@ -264,6 +312,34 @@ twsh:CurrentConditionShape a sh:NodeShape ;
 
 twsh:DraftConditionShape a sh:NodeShape ;
     sh:targetClass tws:DraftCondition ;
+    sh:property [
+        sh:path tws:twForeDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Fore draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twAftDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Aft draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twBowDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Bow draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twSternDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Stern draft must be a single non-negative number" ;
+    ] ;
     sh:property [
         sh:path tws:twMeanDraftInM ;
         sh:maxCount 1 ;

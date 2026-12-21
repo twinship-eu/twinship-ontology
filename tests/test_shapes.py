@@ -100,3 +100,89 @@ def test_test_instances_conform(ontology: Graph, shapes: Graph):
         data, shacl_graph=shapes, ont_graph=ontology, inference="rdfs", abort_on_first=False
     )
     assert conforms, report
+
+
+# A synthetic voyage with one leg, linked from the voyage only (hasVoyageLeg).
+VOYAGE_DATA = """
+@prefix : <https://twin-ship.eu/twinship#> .
+@prefix td: <https://twin-ship.eu/twinship/test-data#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+td:voyage a :Voyage ;
+    :hasDeparturePort td:portA ;
+    :hasArrivalPort td:portB ;
+    :hasVoyageLeg td:leg ;
+    :twVoyageEstimatedStartTime "2026-01-01T06:00:00Z"^^xsd:dateTime ;
+    :twVoyageEstimatedEndTime "2026-01-02T06:00:00Z"^^xsd:dateTime ;
+    :twDistanceInNm "120.5"^^xsd:decimal .
+td:portA a :Port .
+td:portB a :Port .
+td:leg a :VoyageLeg ;
+    :hasStartWayPoint td:wp1 ;
+    :hasEndWayPoint td:wp2 ;
+    :hasWeatherCondition td:wind .
+td:wp1 a :WayPoint ;
+    :twWayPointLatitude "59.9"^^xsd:decimal ;
+    :twWayPointLongitude "10.7"^^xsd:decimal ;
+    :twWayPointTimestamp "2026-01-01T06:00:00Z"^^xsd:dateTime .
+td:wp2 a :WayPoint ;
+    :twWayPointLatitude "57.7"^^xsd:decimal ;
+    :twWayPointLongitude "11.9"^^xsd:decimal .
+td:wind a :WindCondition ;
+    :twWindDirectionInDegrees "270"^^xsd:decimal .
+td:draft a :DraftCondition ;
+    :twBowDraftInM "6.1"^^xsd:decimal .
+"""
+
+# (case, text to replace, replacement, expected message fragment)
+VOYAGE_FAULTS = [
+    ("no-arrival-port", ":hasArrivalPort td:portB ;", "", "exactly one arrival port"),
+    ("leg-without-voyage", ":hasVoyageLeg td:leg ;", "", "must belong to a voyage"),
+    (
+        "leg-in-two-voyages",
+        "td:portA a :Port .",
+        "td:portA a :Port .\ntd:other a :Voyage ; :hasDeparturePort td:portA ;"
+        " :hasArrivalPort td:portB ; :hasVoyageLeg td:leg .",
+        "at most one voyage",
+    ),
+    ("no-end-waypoint", ":hasEndWayPoint td:wp2 ;", "", "exactly one end waypoint"),
+    ("latitude-out-of-range", '"59.9"', '"95.0"', "latitude between -90 and 90"),
+    ("longitude-out-of-range", '"10.7"', '"-181"', "longitude between -180 and 180"),
+    ("wind-direction-over-360", '"270"', '"400"', "Wind direction"),
+    ("negative-distance", '"120.5"', '"-1"', "Voyage distance"),
+    ("negative-bow-draft", '"6.1"', '"-1"', "Bow draft"),
+    ("start-after-end", '"2026-01-02T06:00:00Z"', '"2025-12-31T06:00:00Z"', "not after"),
+    ("no-timezone", '"2026-01-02T06:00:00Z"', '"2026-01-02T06:00:00"', "with a timezone"),
+]
+
+
+def _validate(ontology: Graph, shapes: Graph, text: str):
+    from pyshacl import validate
+
+    data = Graph().parse(data=text, format="turtle")
+    return validate(
+        data, shacl_graph=shapes, ont_graph=ontology, inference="rdfs", abort_on_first=False
+    )
+
+
+def test_voyage_conforms(ontology: Graph, shapes: Graph):
+    conforms, _, report = _validate(ontology, shapes, VOYAGE_DATA)
+    assert conforms, report
+
+
+def test_voyage_leg_linked_from_leg_conforms(ontology: Graph, shapes: Graph):
+    text = VOYAGE_DATA.replace(":hasVoyageLeg td:leg ;", "").replace(
+        "td:leg a :VoyageLeg ;", "td:leg a :VoyageLeg ;\n    :observedDuringVoyage td:voyage ;"
+    )
+    conforms, _, report = _validate(ontology, shapes, text)
+    assert conforms, report
+
+
+@pytest.mark.parametrize(
+    "old, new, message", [f[1:] for f in VOYAGE_FAULTS], ids=[f[0] for f in VOYAGE_FAULTS]
+)
+def test_voyage_fault_is_reported(ontology: Graph, shapes: Graph, old: str, new: str, message):
+    assert VOYAGE_DATA.count(old) == 1, f"fault case does not match the data once: {old}"
+    conforms, _, report = _validate(ontology, shapes, VOYAGE_DATA.replace(old, new))
+    assert not conforms
+    assert message in report, report
