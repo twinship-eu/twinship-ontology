@@ -427,13 +427,13 @@
     rdfs:label "has prediction"@en ;
     rdfs:comment "Relates a prediction process to a prediction."@en ;
     rdfs:range :Prediction ;
-    rdfs:subPropertyOf :hasProcess .
+    rdfs:subPropertyOf :hasInformationObject .
 
 :hasEstimation a owl:ObjectProperty ;
     rdfs:label "has estimation"@en ;
     rdfs:comment "Relates a estimation process to a estimation result."@en ;
     rdfs:range :Estimation ;
-    rdfs:subPropertyOf :hasProcess .
+    rdfs:subPropertyOf :hasInformationObject .
 
 :hasPredictionProcess a owl:ObjectProperty ;
     rdfs:label "has prediction process"@en ;
@@ -466,7 +466,7 @@
     rdfs:label "has observation"@en ;
     rdfs:comment "Relationship between an entity and the observation used for a process."@en ;
     rdfs:range :Observation ;
-    rdfs:subPropertyOf :hasInformationObject .
+    rdfs:subPropertyOf :hasProcess .
 
 :hasTrainingDataset a owl:ObjectProperty ;
     rdfs:label "has training dataset"@en ;
