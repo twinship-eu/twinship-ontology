@@ -1,6 +1,6 @@
 # CQ-08 — Is a Gearbox System present, and what is the gearbox ratio and efficiency for each vessel?
 #
-# Coverage: Instance-level. Note: twGearboxRatio is xsd:string; no gearbox efficiency property is currently defined.
+# Coverage: Instance-level. Note: twGearboxRatio is xsd:string; twGearboxEfficiency exists but is not returned by this query.
 # Module:   vessel
 
 PREFIX :         <https://twin-ship.eu/twinship#>

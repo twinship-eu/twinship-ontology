@@ -29,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - CQE-07 no longer returns the estimated feature, since `estimatesFeature` was removed; an `Estimation` cannot yet say what it estimates (known limitation)
 
 ### Fixed
-- `twGearboxRatio` comment: the value is the source's text and may hold a range, several ratios or a note; the range stays `xsd:string`
+- `twGearboxRatio` comment: one text value per gearbox, as recorded in the source dataset, which may hold a range, several ratios or a note; its `rdfs:range` stays `xsd:string`
 - Working notes removed from the source of the statistics module (open design points, a misspelt SOSA reference)
 - `twEMSHTorqueInKN` label and comment: the values are kilonewton-metres (kN·m), not kilonewtons; the label says kNm
 
