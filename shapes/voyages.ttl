@@ -119,23 +119,14 @@ twsh:VoyageShape a sh:NodeShape ;
 
 twsh:VoyageLegShape a sh:NodeShape ;
     sh:targetClass tws:VoyageLeg ;
-    # The leg may be linked from its voyage (hasVoyageLeg), to it (observedDuringVoyage), or both.
-    sh:or (
-        [ sh:path tws:observedDuringVoyage ; sh:minCount 1 ]
-        [ sh:path [ sh:inversePath tws:hasVoyageLeg ] ; sh:minCount 1 ]
-    ) ;
-    sh:message "Voyage leg must belong to a voyage (hasVoyageLeg or observedDuringVoyage)" ;
+    # The leg may be linked from its voyage (hasVoyageLeg), to it (observedDuringVoyage), or both;
+    # together they must name exactly one voyage.
     sh:property [
-        sh:path tws:observedDuringVoyage ;
+        sh:path [ sh:alternativePath ( tws:observedDuringVoyage [ sh:inversePath tws:hasVoyageLeg ] ) ] ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class tws:Voyage ;
-        sh:message "Voyage leg must be observed during at most one voyage" ;
-    ] ;
-    sh:property [
-        sh:path [ sh:inversePath tws:hasVoyageLeg ] ;
-        sh:maxCount 1 ;
-        sh:class tws:Voyage ;
-        sh:message "Voyage leg must be a leg of at most one voyage" ;
+        sh:message "Voyage leg must belong to exactly one voyage (hasVoyageLeg or observedDuringVoyage)" ;
     ] ;
     sh:property [
         sh:path tws:hasStartWayPoint ;
@@ -191,6 +182,41 @@ twsh:VoyageLegShape a sh:NodeShape ;
         sh:datatype xsd:decimal ;
         sh:minInclusive 0 ;
         sh:message "Leg mean speed must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twStateLabel ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Leg state label must be a single string" ;
+    ] ;
+    sh:property [
+        sh:path tws:twStateDurationInHours ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg state duration must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twTimeSharePercentage ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 100 ;
+        sh:message "Leg time share must be a single number from 0 to 100" ;
+    ] ;
+    sh:property [
+        sh:path tws:twEngineSpeedInRevPerMin ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg engine speed must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twEngineLoadPercentage ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg engine load must be a single non-negative number (it may exceed 100)" ;
     ] .
 
 twsh:WayPointShape a sh:NodeShape ;

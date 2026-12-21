@@ -120,7 +120,9 @@ td:portB a :Port .
 td:leg a :VoyageLeg ;
     :hasStartWayPoint td:wp1 ;
     :hasEndWayPoint td:wp2 ;
-    :hasWeatherCondition td:wind .
+    :hasWeatherCondition td:wind ;
+    :twTimeSharePercentage "40"^^xsd:decimal ;
+    :twEngineLoadPercentage "105"^^xsd:decimal .
 td:wp1 a :WayPoint ;
     :twWayPointLatitude "59.9"^^xsd:decimal ;
     :twWayPointLongitude "10.7"^^xsd:decimal ;
@@ -137,22 +139,36 @@ td:draft a :DraftCondition ;
 # (case, text to replace, replacement, expected message fragment)
 VOYAGE_FAULTS = [
     ("no-arrival-port", ":hasArrivalPort td:portB ;", "", "exactly one arrival port"),
-    ("leg-without-voyage", ":hasVoyageLeg td:leg ;", "", "must belong to a voyage"),
+    ("leg-without-voyage", ":hasVoyageLeg td:leg ;", "", "exactly one voyage"),
     (
         "leg-in-two-voyages",
         "td:portA a :Port .",
         "td:portA a :Port .\ntd:other a :Voyage ; :hasDeparturePort td:portA ;"
         " :hasArrivalPort td:portB ; :hasVoyageLeg td:leg .",
-        "at most one voyage",
+        "exactly one voyage",
+    ),
+    (
+        "leg-in-two-voyages-both-sides",
+        "td:leg a :VoyageLeg ;",
+        "td:other a :Voyage ; :hasDeparturePort td:portA ; :hasArrivalPort td:portB .\n"
+        "td:leg a :VoyageLeg ;\n    :observedDuringVoyage td:other ;",
+        "exactly one voyage",
     ),
     ("no-end-waypoint", ":hasEndWayPoint td:wp2 ;", "", "exactly one end waypoint"),
     ("latitude-out-of-range", '"59.9"', '"95.0"', "latitude between -90 and 90"),
     ("longitude-out-of-range", '"10.7"', '"-181"', "longitude between -180 and 180"),
     ("wind-direction-over-360", '"270"', '"400"', "Wind direction"),
     ("negative-distance", '"120.5"', '"-1"', "Voyage distance"),
+    ("time-share-over-100", '"40"', '"140"', "Leg time share"),
+    ("negative-engine-load", '"105"', '"-5"', "Leg engine load"),
     ("negative-bow-draft", '"6.1"', '"-1"', "Bow draft"),
     ("start-after-end", '"2026-01-02T06:00:00Z"', '"2025-12-31T06:00:00Z"', "not after"),
-    ("no-timezone", '"2026-01-02T06:00:00Z"', '"2026-01-02T06:00:00"', "with a timezone"),
+    (
+        "no-timezone",
+        '"2026-01-02T06:00:00Z"',
+        '"2026-01-02T06:00:00"',
+        "Estimated end time must be",
+    ),
 ]
 
 
