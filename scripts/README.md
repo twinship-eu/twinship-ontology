@@ -63,7 +63,7 @@ These scripts form the main website generation pipeline:
 - **`enhance_widoco_html.py`** - Post-process WIDOCO HTML to add SKOS and dcterms annotations
 - **`enhance_webvowl_json.py`** - Post-process WebVOWL JSON to add SKOS and dcterms annotations
 - **`clean_webvowl_json.py`** - Post-process WebVOWL JSON to merge duplicate Literal nodes
-- **`patch_webvowl_links.py`** - Patch `webvowl.app.js` so entity IRI links open the WIDOCO docs (see `docs/SERVER_DEPLOYMENT.md`), then rename it to `webvowl.app.<hash>.js` and update `webvowl/index.html` so a stale cached copy on the host is never served
+- **`patch_webvowl_links.py`** - Patch `webvowl.app.js` so entity IRI links open the WIDOCO docs (see [docs/SERVER_DEPLOYMENT.md](../docs/SERVER_DEPLOYMENT.md)), then rename it to `webvowl.app.<hash>.js` and update `webvowl/index.html` so a stale cached copy on the host is never served
 
 ### Diagram Generation
 
@@ -135,7 +135,7 @@ These scripts form the main website generation pipeline:
 13. Create landing page linking to documentation and visualization
 
 **Requirements:**
-- Python 3.9+ with rdflib (install: `uv sync`)
+- Python 3.9+ with rdflib (install: `uv sync`); 3.11 for the diagrams
 - Java 17+ (for WIDOCO) — the build passes `-Dfile.encoding=UTF-8` to Java automatically, which is required on Windows to prevent WIDOCO writing `ontology.json` in cp1252 instead of UTF-8
 
 **Usage:**
