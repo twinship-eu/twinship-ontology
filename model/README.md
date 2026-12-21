@@ -44,12 +44,9 @@ model/                          # Source ontology files (version controlled)
 │   ├── VOCAB_QUDT-QUANTITY-KINDS-simplified.ttl
 │   └── VOCAB_QUDT_UNIT2-simplified.ttl
 └── catalog-v001.xml            # Protégé catalog for URI resolution
-
-build/                          # Auto-generated build artifacts (gitignored)
-├── twinship-core-complete.ttl          # All modules merged
-├── twinship-core-complete-viz.ttl      # Merged + domain/range for viz
-└── twinship-core-complete-docs-viz.ttl # Filtered + viz for documentation
 ```
+
+Build outputs in `build/` are listed in [scripts/README.md](../scripts/README.md#generate_websitesh---master-pipeline).
 
 ## File Descriptions
 
@@ -81,7 +78,7 @@ build/                          # Auto-generated build artifacts (gitignored)
    - Power: `ShaftGeneratorSystem`, `RGShaftGenerator`, `PTO`
    - Equipment: `Maneuvering`, `EmergencyEquipment`
    - Fuel: `Fuel` class + named individuals `:AMM` (Ammonia), `:BF` (Bio-fuel), `:HFO` (Heavy fuel oil), `:MDO` (Marine diesel oil), `:MGO` (Marine gas oil)
-   - 130+ engine and vessel properties
+   - 180+ engine and vessel data properties
    - Imports: `twinship-base`
 
 4. **modules/weather-conditions.ttl** — TwinShip-native weather and wind condition module
@@ -121,14 +118,7 @@ build/                          # Auto-generated build artifacts (gitignored)
    - IRI: `https://twin-ship.eu/twinship/statistics`
    - Imports: `twinship-base`, `operational-modes`, `operational-context`, `weather-conditions`
 
-8. **twinship-qudt-vocabulary.ttl** — QUDT quantity and unit family classes (Nexus advanced pattern)
-   - Adds **22 quantity kind families** (Power, Energy, RotationalVelocity, Speed, Mass, MassFlowRate, MassDensity, MassRatio, SpecificEnergy, Temperature, Length, Angle, Pressure, VolumeFlowRate, Volume, Torque, Force, ElectricPotential, ElectricCurrent, Frequency, Time, DimensionlessRatio)
-   - Per family: `TwinShipQuantityKindFor[X]`, `TwinShipUnitFor[X]`, `TwinShipQuantityValue[X]`, `TwinShipQuantity[X]` classes
-   - Per family: `hasQuantity[X]` object property (`rdfs:subPropertyOf qudt:hasQuantity`)
-   - QUDT unit and quantity kind individuals typed as family members
-   - Imported by `twinship-base.ttl`; available to all domain modules automatically
-   - Domain class restrictions (`owl:someValuesFrom` on `hasQuantity[X]`) are declared in each domain module alongside the class and its XSD data properties
-   - **Coexistence policy**: existing `tw`-prefixed `owl:DatatypeProperty` declarations with XSD ranges are retained in source modules. QUDT object properties provide semantic grounding; XSD data properties provide SPARQL query access.
+8. **twinship-qudt-vocabulary.ttl** — 22 QUDT quantity and unit families, imported by `twinship-base.ttl`; see [QUDT Quantities and Units](#qudt-quantities-and-units)
    - IRI: `https://twin-ship.eu/twinship/qudt-vocabulary`
    - Imports: QUDT schema + vocabulary files only (no twinship module imports)
 
@@ -138,13 +128,12 @@ build/                          # Auto-generated build artifacts (gitignored)
 
 ```turtle
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix tws: <https://twin-ship.eu/> .
 
 <http://example.org/myOntology> a owl:Ontology ;
     owl:imports <https://twin-ship.eu/twinship/core> .  # Gets everything
 ```
 
-**Design principle:** `twinship-core.ttl` is intentionally kept minimal — a pure aggregate with no classes or properties of its own, just an `owl:imports` list. It is not meant to be extended with package tiers or variants. If `core` imports more than a given use case needs (e.g. you only want vessel structure, not the full operational/statistics stack), write your own small aggregate file importing exactly `twinship-base` plus the modules you need, following the "For Modular Development" pattern below, rather than requesting a new official subset be added here.
+**Design principle:** `twinship-core.ttl` only imports the modules; for a subset, write your own aggregate as in "For Modular Development" below.
 
 ### For Modular Development
 
@@ -173,9 +162,9 @@ TwinShip uses **OWL restriction-based modelling**: property usage on classes is 
 
 ### QUDT Quantities and Units
 
-TwinShip follows the **Nexus advanced pattern** (see `model/nexus-core-advanced.ttl` in the sibling `Nexus-main` repository; not vendored here) for representing quantities and units via QUDT. The vocabulary file `model/twinship-qudt-vocabulary.ttl` provides:
+TwinShip follows the **Nexus advanced pattern** for representing quantities and units via QUDT. The vocabulary file `model/twinship-qudt-vocabulary.ttl` provides:
 
-- 22 quantity kind families, each with `TwinShipQuantityKindFor[X]`, `TwinShipUnitFor[X]`, `TwinShipQuantityValue[X]`, `TwinShipQuantity[X]` classes
+- 22 quantity kind families (Power, Energy, RotationalVelocity, Speed, Mass, MassFlowRate, MassDensity, MassRatio, SpecificEnergy, Temperature, Length, Angle, Pressure, VolumeFlowRate, Volume, Torque, Force, ElectricPotential, ElectricCurrent, Frequency, Time, DimensionlessRatio), each with `TwinShipQuantityKindFor[X]`, `TwinShipUnitFor[X]`, `TwinShipQuantityValue[X]`, `TwinShipQuantity[X]` classes
 - `hasQuantity[X]` object properties (`rdfs:subPropertyOf qudt:hasQuantity`) for each family
 
 `twinship-qudt-vocabulary.ttl` is imported by `twinship-base.ttl`, so the family classes and properties are available to all domain modules automatically. Each domain module (`vessel.ttl`, `operational-context.ttl`, `weather-conditions.ttl`, `operational-modes.ttl`) declares its own `owl:someValuesFrom` restrictions linking its classes to the applicable quantity families — co-located with the class and XSD data property declarations in that module.
@@ -212,17 +201,6 @@ What Protégé shows as "subclass of `twinship my data property`" is one of thes
     [ a owl:Restriction ; owl:onProperty :consume             ; owl:someValuesFrom :Fuel        ],
     [ a owl:Restriction ; owl:onProperty :twBoilerPowerMaxInKW ; owl:someValuesFrom xsd:double   ],
     [ a owl:Restriction ; owl:onProperty :twBoilerMassInKgPerHr ; owl:someValuesFrom xsd:double  ] .
-```
-
-To generate visualization and documentation from the source ontology:
-
-```bash
-# Full website generation (documentation + WebVOWL visualization)
-./scripts/generate_website.sh --verbose
-
-# Individual steps
-uv run python scripts/merge_modules.py --catalog model/catalog-v001.xml model/twinship-core.ttl build/twinship-core-complete.ttl
-uv run python scripts/generate_viz_ontology.py --auto build/twinship-core-complete.ttl
 ```
 
 ## Naming Conventions
@@ -317,6 +295,16 @@ Data property names should ideally be traceable to a recognised maritime standar
 
 Properties without a matching standard need no `skos:notation` / `skos:altLabel` / `dcterms:description` / `dcterms:source` — `rdfs:label` and `rdfs:comment` are sufficient for those.
 
+**IMO alignment workflow:** generate ranked candidates, mark them in the review CSV, then apply.
+
+```bash
+uv run python scripts/extract_imo_compendium.py      # first run only
+uv run python scripts/align_imo.py --prepare         # writes data/imo_alignment_review.csv
+# set action=confirm/reject/iso on the best candidate row
+uv run python scripts/align_imo.py --apply --dry-run # preview
+uv run python scripts/align_imo.py --apply           # write to the .ttl files
+```
+
 **IMO Compendium reference:** A CSV of all 1,206 IMO Compendium BBIE data elements (FAL.5/Circ.56) is generated locally at `model/external/imo/imo_compendium_all.csv` by `scripts/extract_imo_compendium.py` (columns: `imo_code`, `name`, `definition`, `format`). It is gitignored because the IMO terms of use do not permit redistribution under an open licence. Use `scripts/extract_imo_compendium.py --match-ttl model/modules/vessel.ttl` to generate ranked candidate matches for unlinked properties into `data/imo_candidates.csv`.
 
 ### Named Individuals
@@ -372,21 +360,8 @@ All TwinShip physical entities inherit from `TwinShipInanimatePhysicalObject` wh
 
 ## Catalog File
 
-`catalog-v001.xml` maps ontology URIs to local files for Protégé and other tools:
+`catalog-v001.xml` maps every TwinShip and external import IRI to a local file, so Protégé and the build work offline.
 
-```xml
-<!-- TwinShip Ontologies -->
-<uri name="https://twin-ship.eu/twinship/base" uri="twinship-base.ttl"/>
-<uri name="https://twin-ship.eu/twinship/core" uri="twinship-core.ttl"/>
-<uri name="https://twin-ship.eu/twinship/vessel" uri="modules/vessel.ttl"/>
-<uri name="https://twin-ship.eu/twinship/weather-conditions" uri="modules/weather-conditions.ttl"/>
-
-<!-- External Ontologies -->
-<uri name="http://rds.posccaesar.org/ontology/lis14/ont/core/1.0" uri="external/IDO_20240503.ttl"/>
-<uri name="http://qudt.org/schema/qudt/" uri="external/SCHEMA_QUDT-simplified.ttl"/>
-```
-
-This enables Protégé and other tools to resolve `owl:imports` statements to local files instead of fetching from the web.
 ## Adding New Modules
 
 The `modules/` directory contains five fully implemented modules. To add a new module:
@@ -410,7 +385,7 @@ Open `model/twinship-core.ttl` - the catalog will automatically resolve all impo
 ### Query with SPARQL
 ```sparql
 PREFIX : <https://twin-ship.eu/twinship#>
-PREFIX ido: <http://rds.posccaesar.org/ontology/lis14/rdl/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?vessel ?name WHERE {
     ?vessel a :VesselSystem ;
@@ -419,16 +394,8 @@ SELECT ?vessel ?name WHERE {
 ```
 
 ### Generate Documentation
-```bash
-./scripts/generate_website.sh --verbose
-```
 
-This creates:
-- `build/twinship-core-complete.ttl` — All modules merged
-- `build/twinship-core-complete-docs-viz.ttl` — Documentation-friendly build
-- `docs/website/documentation/index-en.html` — WIDOCO HTML documentation
-- `docs/website/documentation/webvowl/` — WebVOWL interactive visualization
-- `docs/website/index.html` — Landing page
+Run `./scripts/generate_website.sh --verbose`; outputs are listed in [scripts/README.md](../scripts/README.md#generate_websitesh---master-pipeline).
 
 ## License
 

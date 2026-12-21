@@ -11,7 +11,8 @@ Closed-world SHACL validation profile for TwinShip vessel and vessel component i
 - Labels are strings or language-tagged strings, with at most one per language.
 - The vessel (`vessel.ttl`): at most one displacement, draft and depth-of-water value each, as a number.
 - Operational modes and bins (`operational_modes.ttl`): engine, draft and trim modes and vessel speed bins have at most one value per bound, non-negative where physical (trim may be negative), and a lower bound not above the upper bound; equal bounds and open-ended ranges are allowed. Draft–trim modes have exactly one draft and one trim mode, and speed bins exactly one speed reference.
-- Voyages (`voyages.ttl`): a voyage has exactly one departure and one arrival port; a leg belongs to exactly one voyage, stated from either side (`hasVoyageLeg` or `observedDuringVoyage`), and has exactly one start and one end waypoint; a waypoint has exactly one latitude (−90 to 90) and longitude (−180 to 180). Distances, speeds, durations, engine speed and load, sea and swell heights and drafts are not negative, a leg's time share is 0 to 100, wind, sea, swell and current directions are 0 to 360, date-times carry a timezone, and an estimated or actual start time is not after the matching end time. Weather, draft and trim conditions are optional.
+- Voyage structure (`voyages.ttl`): a voyage has exactly one departure and one arrival port. A leg belongs to exactly one voyage, stated from either side (`hasVoyageLeg` or `observedDuringVoyage`), and has exactly one start and one end waypoint. A waypoint has exactly one latitude (−90 to 90) and longitude (−180 to 180). Weather, draft and trim conditions are optional.
+- Voyage values (`voyages.ttl`): distances, speeds, durations, engine speed and load, sea and swell heights and drafts are not negative, a leg's time share is 0 to 100, wind, sea, swell and current directions are 0 to 360, date-times carry a timezone, and an estimated or actual start time is not after the matching end time.
 
 ## Relation to the ontology
 
@@ -36,17 +37,17 @@ From Python, parse all files into one graph and call `pyshacl.validate(data, sha
 
 ## Scope
 
-The shapes cover the vessel and its components, the operational modes and vessel speed bins, and voyages with their legs, waypoints, ports and weather, draft and trim conditions. There are no shapes yet for observations and summaries in the operational-context module or for the statistics module. Cross-checks between modes, such as overlaps or gaps between bins and `twEngineModeCount` against the number of modes, are not included.
+There are no shapes yet for observations and summaries in the operational-context module or for the statistics module. Cross-checks between modes, such as overlaps or gaps between bins and `twEngineModeCount` against the number of modes, are not included.
 
 Rules that depend on a particular data producer or vessel configuration are not included. They stay in [twinship-data-pipeline](https://github.com/twinship-eu/twinship-data-pipeline). Examples: the closed list of allowed classes, propulsion-chain and PMS connectivity rules, the vessel completeness rules (at least one engine or genset, at least one propeller), and checks that both directions of the symmetric IDO connection properties are stated.
 
 ## Origin
 
-Derived from `shacl/` in twinship-data-pipeline at commit `16a7a97`. Changes from that version:
+Derived from `shacl/` in twinship-data-pipeline (commit `16a7a97`). Differences from that version:
 
-- Shapes moved from `tws:` to the `twsh:` namespace.
-- `connections.ttl` omitted (pipeline-specific). `vessel.ttl` added in 0.3.0 with the generic part only (label and value properties); its completeness rules stay in the pipeline.
+- Shape IRIs use the `twsh:` namespace.
+- `connections.ttl` and the vessel completeness rules stay in the pipeline; `vessel.ttl` holds the generic part only.
 - Labels accept language tags and several languages.
-- `-1` is not accepted as an unknown marker: unknown values are left out of the data. Coded flags allow `0` and `1`, propeller blades must be at least 1 (the 1–7 limit is removed), and fuel density must be positive. `twGearboxShaftGenerator` previously allowed `0` and `1` only; the other coded flags allowed `-1`.
-- `GearboxShape` targets `tws:GearboxSystem` (previously its subclasses plus `tws:PTO`, which is not a gearbox in the ontology). `PropellerShape` targets `tws:PropellerSystem` (previously any node with a propeller diameter).
-- `ido:partOf` requires at least one `tws:VesselSystem` value, matching the OWL restriction, instead of requiring all values to be vessels. `BoilerShape` now also requires it.
+- `-1` is not accepted. Coded flags allow `0` and `1`, propellers have at least one blade with no upper limit, and fuel density is positive.
+- `GearboxShape` targets `tws:GearboxSystem` and `PropellerShape` targets `tws:PropellerSystem`.
+- `ido:partOf` requires at least one `tws:VesselSystem` value, as the OWL restriction does; `BoilerShape` requires it too.
