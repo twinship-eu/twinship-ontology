@@ -7,7 +7,7 @@ Welcome to the TwinShip Ontology repository! This project provides a modular, ex
 ## Repository Structure
 
 - `model/`   — Source ontology files (base, modules, external references)
-- `shapes/`  — SHACL shapes: closed-world validation profile for vessel component and operational-mode instance data ([shapes/README.md](shapes/README.md))
+- `shapes/`  — SHACL shapes: closed-world validation profile for vessel, vessel component and operational-mode instance data ([shapes/README.md](shapes/README.md))
 - `build/`   — Auto-generated build artifacts (gitignored)
 - `docs/`    — Documentation, diagrams, design decisions, and generated website
 - `scripts/` — Build and processing scripts (Python + shell)
