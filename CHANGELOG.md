@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [0.3.0] - 2026-12-21
 
+### Added
+- SHACL shape for the vessel (`shapes/vessel.ttl`, `VesselSystemShape`): labels as for components, and at most one displacement, draft and depth-of-water value each, as a number. The vessel completeness rules (at least one engine or genset, at least one propeller) stay in the data pipeline
+
 ### Changed
 - **Breaking:** statistics module properties renamed to the `has<Thing>` idiom: `twObservedQuality` → `hasObservedQuality`, `isPredictionForVoyageLeg` → `hasPredictionForVoyageLeg`, `isEstimationForVoyageLeg` → `hasEstimationForVoyageLeg`, `wasGeneratedByPredictionProcess` → `hasPredictionProcess`, `wasGeneratedByEstimationProcess` → `hasEstimationProcess`, `usesObservation` → `hasObservation`, `trainedOnDataset` → `hasTrainingDataset`, `documentsModel` → `hasModel`, `describesDataset` → `hasDescriptionForDataset`
 - Labels of `twEvaluationSlice`, `twDocumentationSummary`, `twObservationResultTime`, `twExecutionTime` and `twNumericValue` in sentence case, without "has"
@@ -25,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - CQE-07 no longer returns the estimated feature, since `estimatesFeature` was removed; an `Estimation` cannot yet say what it estimates (known limitation)
 
 ### Fixed
+- Working notes removed from the source of the statistics module (open design points, a misspelt SOSA reference)
 - `twEMSHTorqueInKN` label and comment: the values are kilonewton-metres (kN·m), not kilonewtons; the label says kNm
 
 ## [0.2.1] - 2026-12-04

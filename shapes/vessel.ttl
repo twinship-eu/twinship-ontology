@@ -1,0 +1,54 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix tws: <https://twin-ship.eu/twinship#> .
+@prefix twsh: <https://twin-ship.eu/twinship/shapes#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Shape for the vessel (VesselSystem). The completeness rules (at least one engine
+# or genset, at least one propeller) depend on the data producer and stay in
+# twinship-data-pipeline.
+twsh:VesselSystemShape a sh:NodeShape ;
+    sh:targetClass tws:VesselSystem ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:uniqueLang true ;
+        sh:message "Vessel label must be a string or language-tagged string, at most one per language" ;
+    ] ;
+    sh:property [
+        sh:path tws:twDisplacementMaxInMT ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Displacement must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVesselDraftAftMaxInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Aft draft must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVesselDraftForMaxInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Fore draft must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVesselDraftMidPortMaxInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Midship port draft must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVesselDraftMidStbdMaxInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Midship starboard draft must be a single number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVesselDepthOfWaterMaxInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:double ;
+        sh:message "Depth of water must be a single number" ;
+    ] .

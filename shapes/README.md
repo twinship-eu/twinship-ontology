@@ -9,6 +9,7 @@ Closed-world SHACL validation profile for TwinShip vessel component instance dat
 - Coded values use only the documented codes (`0`, `1`). An unknown value is left out; the `-1` marker is not accepted.
 - `tws:consume` points to a `tws:Fuel`, and fuels have a label.
 - Labels are strings or language-tagged strings, with at most one per language.
+- The vessel (`vessel.ttl`): at most one displacement, draft and depth-of-water value each, as a number.
 - Operational modes and bins (`operational_modes.ttl`): engine, draft and trim modes and vessel speed bins have at most one value per bound, non-negative where physical (trim may be negative), and a lower bound not above the upper bound; equal bounds and open-ended ranges are allowed. Draft–trim modes have exactly one draft and one trim mode, and speed bins exactly one speed reference.
 
 ## Relation to the ontology
@@ -43,7 +44,7 @@ Rules that depend on a particular data producer or vessel configuration are not 
 Derived from `shacl/` in twinship-data-pipeline at commit `16a7a97`. Changes from that version:
 
 - Shapes moved from `tws:` to the `twsh:` namespace.
-- `connections.ttl` and `vessel.ttl` omitted (pipeline-specific).
+- `connections.ttl` omitted (pipeline-specific). `vessel.ttl` added in 0.3.0 with the generic part only (label and value properties); its completeness rules stay in the pipeline.
 - Labels accept language tags and several languages.
 - `-1` is not accepted as an unknown marker: unknown values are left out of the data. Coded flags allow `0` and `1`, propeller blades must be at least 1 (the 1–7 limit is removed), and fuel density must be positive. `twGearboxShaftGenerator` previously allowed `0` and `1` only; the other coded flags allowed `-1`.
 - `GearboxShape` targets `tws:GearboxSystem` (previously its subclasses plus `tws:PTO`, which is not a gearbox in the ontology). `PropellerShape` targets `tws:PropellerSystem` (previously any node with a propeller diameter).

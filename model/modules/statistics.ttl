@@ -29,8 +29,6 @@
     rdfs:comment "TwinShip-native estimation, prediction and statistical models module. This module does not import VesselAI, DUL, GeoSPARQL, or OWL-Time."@en .
 
 
-# NEED TO ADD:
-# :twModelParameter     : Represents coefficients, mean, standard deviation, bounds, breakpoints, etc., doesnt this fit in to Model card parameter "Parameter"
 # #################################################################
 # #
 # #    Classes — Information / Statistical Object Classes
@@ -74,7 +72,6 @@
     rdfs:comment "A model output forecasting total fuel consumption in MT. Subclass of Prediction in TwinShip ontology. "@en ;
     rdfs:subClassOf :Prediction .
 
-# Not sure if this should be a relevant prediction or if the prediction is FuelConsumptionTotalInMTPrediction * twFuelEmissionFactorCo2InGPerKgFuel and therefore be an estimation instead of a fuel in kg prediction?
 :FuelEmissionRateCo2InGPerHourPrediction a owl:Class ;
     rdfs:label "Fuel Emission Rate CO2 Prediction"@en ;
     rdfs:comment "A model output forecasting fuel emission rate for CO2 in grams per hour. Subclass of Prediction in TwinShip ontology. "@en ;
@@ -86,9 +83,6 @@
     rdfs:subClassOf :TwinShipInformationObject ,
         [ a owl:Restriction ; owl:onProperty :twNumericValue           ; owl:someValuesFrom xsd:decimal    ]  .
 
-# JIT / Early arrivals not added yet.
-# Engine operational mode = engine mode.
-# Trimmode has no individuals so maybe just have drafttrimmode? Needs modification from core ontology.
 :Assumption a owl:Class ;
     rdfs:label "Assumption"@en ;
     rdfs:comment "Contains the operational modes or operational context assumed for a prediction. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
@@ -123,7 +117,7 @@
 # #    Classes — Observation / Quality Classes
 # #
 # #################################################################
-# Reuse from SOAS observation. Add sensor if relevant and to restriction-based modelling here.
+# Observation classes aligned to the W3C SOSA observation pattern.
 :ObservableQuality a owl:Class ;
     rdfs:label "Observable Quality"@en ;
     rdfs:comment "The quality observed by a sensor in the vessel. Extends TwinShipQuality in the IDO-aligned TwinShip ontology. "@en ;
