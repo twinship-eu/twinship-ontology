@@ -1002,7 +1002,7 @@
 
 :twDisplacementMaxInMT a owl:DatatypeProperty ;
     rdfs:label "Displacement max in MT" ;
-    rdfs:comment "Maximum vessel displacement in metric tons." ;
+    rdfs:comment "Design maximum vessel displacement in metric tons. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1014,25 +1014,25 @@
 
 :twVesselDraftAftMaxInM a owl:DatatypeProperty ;
     rdfs:label "Vessel draft aft max in m" ;
-    rdfs:comment "Maximum vessel draft at the aft in metres." ;
+    rdfs:comment "Design maximum vessel draft at the aft in metres. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twVesselDraftForMaxInM a owl:DatatypeProperty ;
     rdfs:label "Vessel draft for max in m" ;
-    rdfs:comment "Maximum vessel draft at the fore in metres." ;
+    rdfs:comment "Design maximum vessel draft at the fore in metres. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twVesselDraftMidPortMaxInM a owl:DatatypeProperty ;
     rdfs:label "Vessel draft mid port max in m" ;
-    rdfs:comment "Maximum vessel draft at midship port side in metres." ;
+    rdfs:comment "Design maximum vessel draft at midship port side in metres. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twVesselDraftMidStbdMaxInM a owl:DatatypeProperty ;
     rdfs:label "Vessel draft mid stbd max in m" ;
-    rdfs:comment "Maximum vessel draft at midship starboard side in metres." ;
+    rdfs:comment "Design maximum vessel draft at midship starboard side in metres. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1128,13 +1128,13 @@
 
 :twBoilerPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Boiler power max in kW" ;
-    rdfs:comment "Maximum boiler power output in kilowatts." ;
+    rdfs:comment "Rated maximum boiler power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
 :twBoilerSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Boiler speed max in rev per min" ;
-    rdfs:comment "Maximum boiler motor speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum boiler motor speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
@@ -1194,13 +1194,13 @@
 
 :twBowThrusterPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Bow thruster power max in kW" ;
-    rdfs:comment "Maximum bow thruster power output in kilowatts." ;
+    rdfs:comment "Rated maximum bow thruster power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
 :twBowThrusterSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Bow thruster speed max in rev per min" ;
-    rdfs:comment "Maximum bow thruster motor speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum bow thruster motor speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
@@ -1276,19 +1276,19 @@
 
 :twCompositeExhaustGasBoilerPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Composite exhaust gas boiler power max in kW" ;
-    rdfs:comment "Maximum composite exhaust gas boiler power output in kilowatts." ;
+    rdfs:comment "Rated maximum composite exhaust gas boiler power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
 :twCompositeExhaustGasBoilerSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Composite exhaust gas boiler speed max in rev per min" ;
-    rdfs:comment "Maximum composite exhaust gas boiler motor speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum composite exhaust gas boiler motor speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
 :twDieselEnginePowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Diesel engine power max in kW" ;
-    rdfs:comment "Maximum diesel engine power output in kilowatts." ;
+    rdfs:comment "Rated maximum diesel engine power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
@@ -1372,13 +1372,13 @@
 
 :twEmergencyDieselGeneratorPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Emergency diesel generator power max in kW" ;
-    rdfs:comment "Maximum emergency diesel generator power output in kilowatts." ;
+    rdfs:comment "Rated maximum emergency diesel generator power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
 :twEmergencyDieselGeneratorSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Emergency diesel generator speed max in rev per min" ;
-    rdfs:comment "Maximum emergency diesel generator speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum emergency diesel generator speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
@@ -1408,7 +1408,7 @@
 
 :twFlowrateMaxInKgPerHr a owl:DatatypeProperty ;
     rdfs:label "Flowrate max in kg per hr" ;
-    rdfs:comment "Maximum flow rate in kilograms per hour." ;
+    rdfs:comment "Rated maximum flow rate in kilograms per hour. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1464,7 +1464,7 @@
 
 :twFuelFlowTemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "Fuel flow temperature max in degrees C" ;
-    rdfs:comment "Maximum fuel flow temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum fuel flow temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twTemperatureMaxInDegC .
 
@@ -1516,7 +1516,7 @@
 
 :twGeneratorPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Generator power max in kW" ;
-    rdfs:comment "Maximum generator power output in kilowatts." ;
+    rdfs:comment "Rated maximum generator power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
@@ -1546,7 +1546,7 @@
 
 :twInletAirPressureMaxInHPa a owl:DatatypeProperty ;
     rdfs:label "Inlet air pressure max in hPa" ;
-    rdfs:comment "Maximum inlet air pressure in hectopascals." ;
+    rdfs:comment "Rated maximum inlet air pressure in hectopascals. A static design value of the component; observed values are not stored on the component." ;
     skos:notation "ME_AIR_PRS" ;
     skos:altLabel "Main Engine Air Pressure" ;
     dcterms:description "Air pressure at the main engine's air supply, for combustion or other uses, taken at the measuring point specified for the engine's air system." ;
@@ -1556,7 +1556,7 @@
 
 :twInletAirTemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "Inlet air temperature max in degrees C" ;
-    rdfs:comment "Maximum inlet air temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum inlet air temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twTemperatureMaxInDegC .
 
@@ -1572,25 +1572,25 @@
 
 :twLtCoolingSeawater1TemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "LT cooling seawater 1 temperature max in degrees C" ;
-    rdfs:comment "Maximum LT cooling seawater 1 temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum LT cooling seawater 1 temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twLtCoolingSeawaterTemperatureMaxInDegC .
 
 :twLtCoolingSeawater2TemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "LT cooling seawater 2 temperature max in degrees C" ;
-    rdfs:comment "Maximum LT cooling seawater 2 temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum LT cooling seawater 2 temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twLtCoolingSeawaterTemperatureMaxInDegC .
 
 :twLtCoolingSeawaterTemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "LT cooling seawater temperature max in degrees C" ;
-    rdfs:comment "Maximum low-temperature cooling seawater temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum low-temperature cooling seawater temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twTemperatureMaxInDegC .
 
 :twMeCoolingWaterTemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "ME cooling water temperature max in degrees C" ;
-    rdfs:comment "Maximum main engine cooling water temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum main engine cooling water temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twTemperatureMaxInDegC .
 
@@ -1618,7 +1618,7 @@
 
 :twPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Power max in kW" ;
-    rdfs:comment "Maximum power output in kilowatts." ;
+    rdfs:comment "Rated maximum power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1630,7 +1630,7 @@
 
 :twPressureMaxInHPa a owl:DatatypeProperty ;
     rdfs:label "Pressure max in hPa" ;
-    rdfs:comment "Maximum pressure in hectopascals." ;
+    rdfs:comment "Rated maximum pressure in hectopascals. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1672,7 +1672,7 @@
 
 :twPropellerPitchMaxInPercentage a owl:DatatypeProperty ;
     rdfs:label "Propeller pitch max in percentage" ;
-    rdfs:comment "Maximum propeller pitch as a percentage of design pitch." ;
+    rdfs:comment "Rated maximum propeller pitch as a percentage of design pitch. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1690,7 +1690,7 @@
 
 :twScavengerAirRecTemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "Scavenger air rec temperature max in degrees C" ;
-    rdfs:comment "Maximum scavenger air receiver temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum scavenger air receiver temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twTemperatureMaxInDegC .
 
@@ -1760,19 +1760,19 @@
 
 :twShaftGeneratorPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Shaft generator power max in kW" ;
-    rdfs:comment "Maximum shaft generator power output in kilowatts." ;
+    rdfs:comment "Rated maximum shaft generator power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
 :twShaftGeneratorSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Shaft generator speed max in rev per min" ;
-    rdfs:comment "Maximum shaft generator speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum shaft generator speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
 :twShaftPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Shaft power max in kW" ;
-    rdfs:comment "Maximum shaft power in kilowatts." ;
+    rdfs:comment "Rated maximum shaft power in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     skos:notation "ME_SHFT_PWR" ;
     skos:altLabel "Main Engine Shaft Power" ;
     dcterms:description "Power that the main engine transmits to the propeller shaft, determined at the engine's output flange." ;
@@ -1782,13 +1782,13 @@
 
 :twShaftSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Shaft speed max in rev per min" ;
-    rdfs:comment "Maximum shaft rotational speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum shaft rotational speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
 :twShaftTorqueMaxInKnm a owl:DatatypeProperty ;
     rdfs:label "Shaft torque max in kNm" ;
-    rdfs:comment "Maximum shaft torque in kilonewton-metres." ;
+    rdfs:comment "Rated maximum shaft torque in kilonewton-metres. A static design value of the component; observed values are not stored on the component." ;
     skos:notation "ME_SHFT_TOR" ;
     skos:altLabel "Main Engine Shaft Torque" ;
     dcterms:description "Torque that the main engine transmits to the propeller shaft, determined at the engine's output flange." ;
@@ -1798,7 +1798,7 @@
 
 :twSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Speed max in rev per min" ;
-    rdfs:comment "Maximum rotational speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum rotational speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1858,25 +1858,25 @@
 
 :twSternThrusterPowerMaxInKW a owl:DatatypeProperty ;
     rdfs:label "Stern thruster power max in kW" ;
-    rdfs:comment "Maximum stern thruster power output in kilowatts." ;
+    rdfs:comment "Rated maximum stern thruster power output in kilowatts. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twPowerMaxInKW .
 
 :twSternThrusterSpeedMaxInRevPerMin a owl:DatatypeProperty ;
     rdfs:label "Stern thruster speed max in rev per min" ;
-    rdfs:comment "Maximum stern thruster motor speed in revolutions per minute." ;
+    rdfs:comment "Rated maximum stern thruster motor speed in revolutions per minute. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
 
 :twTemperatureMaxInDegC a owl:DatatypeProperty ;
     rdfs:label "Temperature max in degrees C" ;
-    rdfs:comment "Maximum temperature in degrees Celsius." ;
+    rdfs:comment "Rated maximum temperature in degrees Celsius. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twTorqueMaxInKnm a owl:DatatypeProperty ;
     rdfs:label "Torque max in kNm" ;
-    rdfs:comment "Maximum torque in kilonewton-metres." ;
+    rdfs:comment "Rated maximum torque in kilonewton-metres. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1894,19 +1894,19 @@
 
 :twDCBMaxVoltage a owl:DatatypeProperty ;
     rdfs:label "DCB max voltage" ;
-    rdfs:comment "DC bus maximum voltage." ;
+    rdfs:comment "Rated DC bus maximum voltage. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twDCBMinVoltage a owl:DatatypeProperty ;
     rdfs:label "DCB min voltage" ;
-    rdfs:comment "DC bus minimum voltage." ;
+    rdfs:comment "Rated DC bus minimum voltage. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twDCBMaxCurrent a owl:DatatypeProperty ;
     rdfs:label "DCB max current" ;
-    rdfs:comment "DC bus maximum current." ;
+    rdfs:comment "Rated DC bus maximum current. A static design value of the component; observed values are not stored on the component." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -1950,11 +1950,11 @@
     rdfs:label "EMSH speed in rev per min" ;
     rdfs:comment "Electric motor shaft rotational speed in revolutions per minute." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twSpeedMaxInRevPerMin .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twEMSHTorqueInKN a owl:DatatypeProperty ;
     rdfs:label "EMSH torque in kN" ;
-    rdfs:comment "Electric motor shaft torque in kilonewtons." ;
+    rdfs:comment "Electric motor shaft torque in kilonewton-metres (kN·m); the \"KN\" in the name is kept for compatibility." ;
     rdfs:range xsd:double ;
     rdfs:subPropertyOf :TwinShipDataProperties .
 
@@ -2016,13 +2016,13 @@
     rdfs:label "AUXLD ship services power in kW" ;
     rdfs:comment "Auxiliary load ship services power demand in kilowatts." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twAUXLDHotelLoadPowerInKW a owl:DatatypeProperty ;
     rdfs:label "AUXLD hotel load power in kW" ;
     rdfs:comment "Auxiliary load hotel load power demand in kilowatts." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twSCRNOReductionEfficiency a owl:DatatypeProperty ;
     rdfs:label "SCR NO reduction efficiency" ;
@@ -2052,7 +2052,7 @@
     rdfs:label "GRS power in kW" ;
     rdfs:comment "Gate Rudder System power in kilowatts." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twGRSPowerReductionEfficiencyPercentage a owl:DatatypeProperty ;
     rdfs:label "GRS power reduction efficiency percentage" ;
@@ -2064,7 +2064,7 @@
     rdfs:label "WASP power in kW" ;
     rdfs:comment "Wind Assisted Propulsion System power in kilowatts." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twWASPPowerReductionEfficiencyPercentage a owl:DatatypeProperty ;
     rdfs:label "WASP power reduction efficiency percentage" ;
@@ -2076,7 +2076,7 @@
     rdfs:label "ALS power in kW" ;
     rdfs:comment "Air Lubrication System power in kilowatts." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twALSPowerReductionEfficiencyPercentage a owl:DatatypeProperty ;
     rdfs:label "ALS power reduction efficiency percentage" ;
@@ -2088,7 +2088,7 @@
     rdfs:label "DW power in kW" ;
     rdfs:comment "Dynamic Wing power in kilowatts." ;
     rdfs:range xsd:double ;
-    rdfs:subPropertyOf :twPowerMaxInKW .
+    rdfs:subPropertyOf :TwinShipDataProperties .
 
 :twDWPowerReductionEfficiencyPercentage a owl:DatatypeProperty ;
     rdfs:label "DW power reduction efficiency percentage" ;

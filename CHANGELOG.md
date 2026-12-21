@@ -7,8 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Changed
-
+- **Rated values:** the comments of the 40 Max/Min properties of components in `vessel.ttl` say that they hold a rated or design value (static) and that observed values are not stored on the component; water depth is left for a later decision
+- Seven properties that are not maximum values are no longer sub-properties of `twPowerMaxInKW` or `twSpeedMaxInRevPerMin` but of `TwinShipDataProperties`: `twAUXLDShipServicesPowerInKW`, `twAUXLDHotelLoadPowerInKW`, `twGRSPowerInKW`, `twWASPPowerInKW`, `twALSPowerInKW`, `twDWPowerInKW`, `twEMSHSpeedInRevPerMin`; a query on the two parent properties no longer returns them
 - **Review tiers:** the reviewer agent states its effort (Fable, high); a change to documentation only may be reviewed on Sonnet at medium effort (`docs/review-guidelines.md`).
+
+### Fixed
+- `twEMSHTorqueInKN` comment: the values are kilonewton-metres (kN·m), not kilonewtons
 
 ## [0.2.1] - 2026-12-04
 
