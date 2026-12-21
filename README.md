@@ -1,6 +1,6 @@
 # TwinShip Ontology Repository
 
-Welcome to the TwinShip Ontology repository! This project provides a modular, extensible ontology for the TwinShip project, supporting semantic interoperability, data integration, and knowledge representation in the maritime domain.
+A modular OWL ontology for maritime vessel digital twins, built on IDO (ISO 15926-14) and QUDT.
 
 **Documentation:** the latest release is published at <https://ontology.twin-ship.eu/index-en.html>, with a [WebVOWL visualisation](https://ontology.twin-ship.eu/webvowl/index.html).
 
@@ -46,115 +46,26 @@ open docs/website/index.html
 
 ### Generate Documentation & Visualization
 
-Generate complete website with WIDOCO documentation and WebVOWL visualization:
+`./scripts/generate_website.sh` builds the WIDOCO documentation, the WebVOWL visualisation and a landing page in `docs/website/`. Serve them locally with `./serve_website.sh`. Build outputs are listed in [scripts/README.md](scripts/README.md).
 
-```bash
-# Generate everything (documentation + visualization + landing page)
-./scripts/generate_website.sh
+### Diagrams
 
-# Start local web server
-./serve_website.sh
-
-# Or open directly
-open docs/website/index.html
-```
-
-The landing page provides links to:
-- **WIDOCO Documentation** - Comprehensive HTML documentation with diagrams and cross-references
-- **WebVOWL Visualization** - Interactive force-directed graph visualization
-
-**What gets generated:**
-- `build/twinship-core-complete.ttl` - All modules merged
-- `build/twinship-core-complete-viz.ttl` - Visualization-friendly version (domain/range)
-- `build/twinship-core-complete-docs-viz.ttl` - Documentation version
-- `docs/website/documentation/` - WIDOCO-generated HTML documentation
-- `docs/website/documentation/webvowl/` — WebVOWL interactive visualization
-- `docs/website/index.html` - Landing page
-
-### Generate Diagrams
-
-Generate Graffoo-style draw.io diagrams from the ontology source for use in papers and presentations:
-
-```bash
-uv run python scripts/generate_drawio.py
-```
-
-This writes `.drawio` files to `diagrams/` (gitignored — regenerate as needed); `./scripts/generate_figures.sh` also exports them to PDF with the draw.io desktop app. Both need [Graphviz](https://graphviz.org/) (`dot`, e.g. `brew install graphviz`), which lays out the boxes and routes the edges, and Python 3.11.
-
-| File | Contents |
-|---|---|
-| `diagrams/modules.drawio` | Module dependency graph, read from `owl:imports` |
-| `diagrams/overview.drawio` | Selected classes and their links, grouped by module |
-| `diagrams/vessel-systems.drawio` | Vessel class hierarchy under the IDO-anchored abstraction classes |
-| `diagrams/vessel-topology.drawio` | Propulsion and energy topology: `connectedTo`, `directlyConnectedTo`, `consume` |
-| `diagrams/operational-context.drawio` | Voyage, leg, port, route, profiles, observations |
-| `diagrams/operational-modes.drawio` | Operating states, modes and bins, with the classes that use them |
-| `diagrams/weather-conditions.drawio` | Weather, wind, wave and current conditions |
-| `diagrams/statistics.drawio` | Predictions, estimations, observations, performance models |
-
-Open any `.drawio` file in [draw.io (diagrams.net)](https://www.diagrams.net/) for final touches, then export to PDF or SVG.
-
-**Graffoo notation used:**
-- Colour-coded boxes = OWL classes (module colour; data properties listed or counted inside)
-- Hollow-triangle arrows = `rdfs:subClassOf`
-- Open-head arrows = object properties (dashed = cross-module; two heads = the property runs both ways)
-- Grey boxes = classes from another module, with the module in brackets
-
-**Tuning:** `scripts/figures.toml` sets per figure the classes, the classes from other modules, how data properties are shown (`none`, `count`, `few`, `all`), the object properties to hide, and the print area (900 px wide for a full-width figure). `tests/test_figures.py` checks for overlaps and size.
+`uv run python scripts/generate_drawio.py` writes Graffoo-style draw.io diagrams to `diagrams/`; `./scripts/generate_figures.sh` also exports them to PDF. Details are in [scripts/README.md](scripts/README.md).
 
 ### Ontology Statistics
 
-A summary of the current ontology metrics (classes, properties, and imported ontologies) is maintained in [STATISTICS.md](STATISTICS.md).
-
-Regenerate it at any time after modifying or extending the ontology:
-
-```bash
-uv run python scripts/generate_stats_table.py
-```
-
-This reads from `build/twinship-core-complete-docs-viz.ttl` (produced by the full build pipeline) and writes `STATISTICS.md` to the repository root. Run the full build first if the ontology has changed:
-
-```bash
-./scripts/generate_website.sh
-uv run python scripts/generate_stats_table.py
-```
+[STATISTICS.md](STATISTICS.md) lists classes, properties and imports. After a full build, regenerate it with `uv run python scripts/generate_stats_table.py`.
 
 ### Testing
 
-Competency questions are validated as SPARQL tests against the merged ontology using pytest.
+Schema-only tests need no instance data:
 
-**Schema-only (default — no instance data required):**
 ```bash
-# Build the merged ontology first
 mkdir -p build && uv run python scripts/merge_modules.py --catalog model/catalog-v001.xml model/twinship-core.ttl build/twinship-core-complete.ttl
-
-# Run all competency question tests
 uv run pytest tests/ -v
 ```
 
-**With live instance data (requires `twinship-data-pipeline` stack running):**
-```bash
-KEYCLOAK_CLIENT_ID=<your-client-id> \
-KEYCLOAK_CLIENT_SECRET=<your-client-secret> \
-uv run pytest tests/ \
-  --graphdb-url http://localhost:7200 \
-  --graphdb-repos <repo1>,<repo2>,<repo3>,<repo4> \
-  -v
-```
-
-For a local GraphDB without authentication, omit the credentials and pass only `--graphdb-url` and `--graphdb-repos`.
-
-Credentials and repository IDs are not stored in this repository. See [tests/README.md](tests/README.md) for full setup instructions.
-
-Pull requests and pushes to `develop` and `main` run the CI workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml), job `lint-and-test`): `uv sync --frozen`, `ruff check`, `black --check`, `reuse lint`, the module merge and `pytest`. It is a required check on `develop`.
-
-A second workflow, `.github/workflows/secret-scan.yml` (job `gitleaks`), scans the commits of each pull request into `develop` for secrets; it is advisory, not a required check.
-
-Each `.rq` file in `tests/competency/` encodes one competency question. Tests default to **reporting-only** (`xfail`) until instance data is loaded; add `# STRICT` to a query to make it a hard requirement.
-
-Separately, `tests/kg/` holds retrieval queries against a populated KG (voyages, legs, weather). They are not competency questions, run only with `--graphdb-url`, and are described in [tests/README.md](tests/README.md).
-
-The human-readable competency question catalogue is at [docs/ontology/competency-questions.md](docs/ontology/competency-questions.md).
+Live GraphDB runs, KG retrieval queries and competency question status are in [tests/README.md](tests/README.md).
 
 ### Documentation
 
@@ -166,47 +77,11 @@ The human-readable competency question catalogue is at [docs/ontology/competency
 
 ### IMO Standards Alignment
 
-Data properties can be aligned to the [IMO Compendium (FAL.5/Circ.56)](https://imocompendium.imo.org/) using a two-step workflow:
+Aligning data properties to the IMO Compendium is described in [model/README.md](model/README.md#standards-traceability-for-data-properties).
 
-```bash
-# Step 1: Extract compendium and generate ranked candidates for review
-uv run python scripts/extract_imo_compendium.py   # first run only
-uv run python scripts/align_imo.py --prepare       # writes data/imo_alignment_review.csv
+### Deployment
 
-# Step 2: Edit data/imo_alignment_review.csv (set action=confirm/reject/iso), then apply
-uv run python scripts/align_imo.py --apply --dry-run   # preview
-uv run python scripts/align_imo.py --apply             # write to .ttl files
-```
-
-The reference CSV of all 1,206 IMO Compendium elements (`model/external/imo/imo_compendium_all.csv`) is **not committed**, because the IMO terms of use do not permit redistribution under an open licence. Generate it locally with `uv run python scripts/extract_imo_compendium.py` before running `align_imo.py`. The working review file lives in `data/` (gitignored).
-
-### Workflow testing
-Currently, Deployment workflow only supports deployment to Hostinger.
-The **[deployment workflow](.github/workflows/deploy.yml)** can be tested locally using [act](https://github.com/nektos/act).
-The workflow will default to skipping the deployment step when running using act, or if the `DRY_RUN` environment variable is set to `true`.
-
-```bash
-# test workflow locally 
-act
-
-# test workflow locally, excluding deployment step explicitly  
-act --env DRY_RUN=true
-```
-
-Because Act runs inside an isolated Docker container, it cannot be used to test the deployment step, which attemps to ssh into a remote host and deploy the ontology using rsync. 
-
-To test the deployment step, use the test-hostinger-deployment.sh script.
-This is not a reliable way to test the deployment step, as hostinger will reject a lot of ssh origins, so you are not guaranteed to be able to connect. Using a mobile hotspot appears to be a working solution.
-```bash
-# The following variables need to be set in the environment for the script to work
-# SSH_KEY - Your SSH key
-# SSH_USER - Your Hostinger SSH username
-# SSH_HOST - Your Hostinger SSH host IP
-# SSH_PORT - Your Hostinger SSH port
-# DEPLOY_PATH - The path on the remote host where the ontology website should be deployed
-./scripts/test-hostinger-deployment.sh
-```
-
+Deployment and its local testing are described in [docs/SERVER_DEPLOYMENT.md](docs/SERVER_DEPLOYMENT.md).
 
 ## Contributing
 

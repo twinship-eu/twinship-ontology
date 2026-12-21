@@ -18,6 +18,8 @@ tests/
   test_repository_rules.py       — no rdfs:domain in model/ sources, version sync, class restrictions for properties
   test_commit_guard.py           — runs test_commit_guard.sh: the agents' commit guard in a temporary repository (needs jq and git; no build)
   test_review_hook.py            — the reviewer agent's read-only hook: blocked and allowed commands (needs no build; skips without bash or jq)
+  test_align_imo.py              — align_imo.py: annotation injection skips only properties already annotated (no build)
+  test_figures.py                — generate_drawio.py figures: no overlaps, size within the print area (skips without Graphviz or Python 3.11)
   data/twinship-test-instances.ttl — synthetic instance data for the shape tests
   kg/                            — retrieval queries against a populated KG (not competency questions)
     kg01_voyage_overview.rq
@@ -34,7 +36,7 @@ The merged ontology must exist before running tests:
 mkdir -p build && uv run python scripts/merge_modules.py --catalog model/catalog-v001.xml model/twinship-core.ttl build/twinship-core-complete.ttl
 ```
 
-This writes `build/twinship-core-complete.ttl`, which `conftest.py` loads as the test graph.
+This writes `build/twinship-core-complete.ttl`, which `conftest.py` loads as the test graph. `test_shapes.py` skips unless this file exists.
 
 ## Running the Tests
 
@@ -51,7 +53,7 @@ uv run pytest tests/ -v --tb=no
 
 ## Repository rules
 
-`test_repository_rules.py` needs no build. It checks that `model/` source modules have no `rdfs:domain`, that version numbers match `pyproject.toml`, and that every TwinShip property that is not a superproperty has a class restriction. Its lists: `UNRESTRICTED_ALLOWED` (properties awaiting a modelling decision; only remove names), `GENERIC_PROPERTIES` (`componentOf`, `hasComponent`) and `UNUSED_QUDT_PROPERTIES` (`hasQuantityForce`). `test_shapes.py` skips unless `build/twinship-core-complete.ttl` exists.
+`test_repository_rules.py` needs no build. It checks that `model/` source modules have no `rdfs:domain`, that version numbers match `pyproject.toml`, and that every TwinShip property that is not a superproperty has a class restriction. Its lists: `UNRESTRICTED_ALLOWED` (properties awaiting a modelling decision; only remove names), `GENERIC_PROPERTIES` (`componentOf`, `hasComponent`) and `UNUSED_QUDT_PROPERTIES` (`hasQuantityForce`).
 
 ## Test Modes: xfail vs STRICT
 
@@ -112,8 +114,7 @@ In test-repo mode **all 35 CQs** (CQ-01..CQ-35) are treated as **strict
 assertions** — they must return at least one result row or the test fails.
 CQ-36 is exempt because the API-interface concept is not yet modelled.
 
-This mode could be used in CI (the CI workflow currently runs schema-only `uv run pytest tests/`): it validates that the full ontology (schema +
-instance data) correctly answers every defined competency question.
+CI runs schema-only; test-repo mode is not in CI.
 
 ## Testing with Live GraphDB Instance Data
 
@@ -148,9 +149,8 @@ GraphDB uses Keycloak OpenID authentication. Credentials are **not stored in
 this repository** — obtain them from the `twinship-data-pipeline` deployment
 configuration and set them as environment variables before running tests.
 
-Provide credentials via one of:
+With Keycloak client credentials (the token is fetched automatically):
 
-**Option A — Keycloak client credentials (token fetched automatically):**
 ```bash
 KEYCLOAK_CLIENT_ID=<your-client-id> \
 KEYCLOAK_CLIENT_SECRET=<your-client-secret> \
@@ -160,18 +160,7 @@ uv run pytest tests/ \
   -v
 ```
 
-**Option B — Pre-acquired bearer token:**
-```bash
-# Get a token manually from Keycloak
-TOKEN=$(curl -s -X POST http://localhost:8080/realms/twinship/protocol/openid-connect/token \
-  -d "grant_type=client_credentials&client_id=<your-client-id>&client_secret=<your-client-secret>" \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
-
-GRAPHDB_TOKEN=$TOKEN uv run pytest tests/ \
-  --graphdb-url http://localhost:7200 \
-  --graphdb-repos <repo1>,<repo2>,<repo3>,<repo4> \
-  -v
-```
+A pre-acquired token can be passed in `GRAPHDB_TOKEN` instead (see the table below).
 
 ### Local GraphDB without authentication
 
@@ -193,16 +182,6 @@ uv run pytest tests/ -v \
 | `KEYCLOAK_REALM` | `twinship` | Keycloak realm |
 
 If none of the token or client-credential variables are set, requests are sent unauthenticated.
-
-### Specifying the repository list
-
-`--graphdb-repos` is required when using `--graphdb-url`; the default placeholders will not match real GraphDB repo IDs:
-
-```bash
-# Specify the actual repository IDs from your GraphDB instance
-uv run pytest tests/ --graphdb-url http://localhost:7200 \
-  --graphdb-repos <repo1>,<repo2>
-```
 
 ### How it works
 

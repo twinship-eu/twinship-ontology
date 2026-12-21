@@ -193,3 +193,26 @@ curl -sI -H "Accept: application/rdf+xml" https://twin-ship.eu/twinship
   could also benefit from similar redirects if external tools attempt to dereference them.
 - CORS headers may be needed on `ontology.twin-ship.eu` if RDF tools fetch ontology files
   via JavaScript (e.g., `Access-Control-Allow-Origin: *`).
+
+## Testing the Deployment Workflow
+
+The [deployment workflow](../.github/workflows/deploy.yml) deploys to Hostinger only. Test it locally with [act](https://github.com/nektos/act). The deployment step is skipped under act or when `DRY_RUN` is `true`.
+
+```bash
+act                       # run the workflow locally
+act --env DRY_RUN=true    # skip the deployment step explicitly
+```
+
+act runs in an isolated Docker container, so it cannot test the deployment step, which connects over SSH and runs rsync.
+
+To test that step, run `scripts/test-hostinger-deployment.sh`. It runs the same rsync and replaces the files on the site (`rsync --delete`). Hostinger rejects many SSH origins, so the connection may fail; a mobile hotspot usually works.
+
+```bash
+# Required environment variables:
+# SSH_KEY     - your SSH private key
+# SSH_USER    - your Hostinger SSH username
+# SSH_HOST    - your Hostinger SSH host IP
+# SSH_PORT    - your Hostinger SSH port
+# DEPLOY_PATH - the path on the host where the website is deployed
+./scripts/test-hostinger-deployment.sh
+```

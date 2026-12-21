@@ -4,28 +4,7 @@ This directory contains utility scripts for working with the TwinShip modular on
 
 ## Overview
 
-The TwinShip ontology uses a **modular architecture** with a **two-pipeline build process**:
-
-### Modular Architecture
-- **twinship-base.ttl** - Foundation ontology (base classes, properties)
-- **twinship-core.ttl** - Complete aggregate (imports base + all modules)
-- **modules/** - Domain-specific modules (vessel.ttl, weather-conditions.ttl, etc.)
-
-### Two-Pipeline Build Process
-
-The website generation uses separate optimized ontologies for documentation and visualization:
-
-1. **Documentation Pipeline** (WIDOCO)
-   - Source: `complete-docs-viz.ttl` 
-   - Original properties with multiple domains (shown clearly in property tables)
-   - TwinShip classes only + used external properties
-   
-2. **Visualization Pipeline** (WebVOWL)
-   - Source: `complete-viz-clean-minimal.ttl`
-   - Virtual properties with single domains (eliminates blank union nodes)
-   - TwinShip + IDO classes only, no external parent relationships
-
-This separation ensures comprehensive documentation while maintaining a clean, navigable visualization.
+`generate_website.sh` builds two ontologies from the modules: one for the WIDOCO documentation and one for the WebVOWL visualisation. The steps and outputs are under [generate_website.sh](#generate_websitesh---master-pipeline). [docs/WEBSITE_GENERATION.md](../docs/WEBSITE_GENERATION.md) explains the website build in more detail.
 
 ## Setup
 
@@ -68,40 +47,6 @@ All scripts in this directory follow these conventions:
 - **All scripts must be run from the repo root**
 - **Windows encoding**: `uv run` automatically loads `.env` from the repo root, which sets `PYTHONUTF8=1`. This ensures emoji in `print()` output and UTF-8 file I/O work correctly on Windows. If running without `uv run`, set `PYTHONUTF8=1` in your environment manually.
 
-## Quick Start: Website Generation
-
-The complete workflow uses a **two-pipeline architecture** that generates documentation and visualization separately:
-
-```bash
-# One command generates everything
-./scripts/generate_website.sh --verbose
-```
-
-### Two-Pipeline Architecture
-
-The pipeline creates separate optimized ontologies for documentation and visualization:
-
-**Pipeline 1: Documentation (WIDOCO)**
-- Uses `complete-docs-viz.ttl` - TwinShip classes only, original properties with multiple domains
-- Shows comprehensive property tables without confusion from virtual properties
-
-**Pipeline 2: Visualization (WebVOWL)**  
-- Uses `complete-viz-clean-minimal.ttl` - TwinShip + IDO classes, virtual properties, no external parents
-- Clean graph without blank union nodes or external ontology clutter
-
-### Build Process
-
-The pipeline creates multiple intermediate files in `build/`:
-
-1. **complete.ttl** - All modules merged
-2. **complete-viz.ttl** - With virtual properties for clean visualization
-3. **complete-docs.ttl** - TwinShip classes only (no external ontologies)
-4. **complete-docs-viz.ttl** - Documentation-friendly (no virtual properties)
-5. **complete-viz-clean.ttl** - Visualization-friendly (virtual properties, TwinShip+IDO only)
-6. **complete-viz-clean-minimal.ttl** - Final WebVOWL source (no external parent relationships)
-
-**Note**: Virtual properties are created for properties with multiple domains to eliminate blank union nodes in WebVOWL (e.g., `partOf_viz1`, `partOf_viz2` instead of single `partOf` with union domain).
-
 ## Scripts Overview
 
 ### Production Scripts (Primary Workflow)
@@ -123,6 +68,7 @@ These scripts form the main website generation pipeline:
 ### Diagram Generation
 
 - **`generate_drawio.py`** — Generate Graffoo-style draw.io diagrams of the modules for publications and presentations. What each figure shows (classes, data properties, hidden edges) is set in **`figures.toml`**; Graphviz (`dot`, and `unflatten` for wide fan-outs) computes positions and edge routes, trying both directions and keeping the layout that fits the print area best (900 px for a full-width figure). Output: `diagrams/*.drawio` (gitignored), editable in draw.io. Figures: `modules` (imports, read from `owl:imports`), `overview` (selected classes and their links across modules), `vessel-systems`, `vessel-topology`, `operational-context`, `operational-modes`, `weather-conditions`, `statistics`. Needs Python 3.11 (`tomllib`) and Graphviz on the PATH (e.g. `brew install graphviz`); no extra Python package. Mistakes in `figures.toml` (unknown keys, tables, classes or values) stop the run.
+  Notation: coloured boxes are classes (data properties listed or counted inside); hollow-triangle arrows are `rdfs:subClassOf`; open-head arrows are object properties (dashed across modules, two heads when the property runs both ways); grey boxes are classes from another module.
 - **`generate_figures.sh`** — Run `generate_drawio.py` and export every figure to PDF with the draw.io desktop app (`DRAWIO` overrides its path). `tests/test_figures.py` checks that no boxes overlap, every box is on its page and each figure is at most 25 % over its print area; it is skipped without Graphviz or below Python 3.11.
 
   ```bash
@@ -137,16 +83,17 @@ These scripts form the main website generation pipeline:
   - `--apply [--dry-run]`: Reads `confirm` rows from the review CSV and injects `skos:notation`, `skos:altLabel`, `dcterms:description`, `dcterms:source` into the correct `.ttl` files. Idempotent — already-annotated properties are skipped.
   - Requires `model/external/imo/imo_compendium_all.csv` — generate it with `extract_imo_compendium.py` first.
 
+### Other Scripts
+
+- **`extract_imo_compendium.py`** — Download and extract the IMO Compendium (FAL.5/Circ.56) to CSV. Writes `model/external/imo/imo_compendium_all.csv` (gitignored, not redistributable under the IMO terms of use) and working files to `data/`. Use `--keywords` for ad-hoc searches.
+- **`generate_stats_table.py`** — Write the ontology statistics table to `STATISTICS.md` from `build/twinship-core-complete-docs-viz.ttl`.
+- **`load_test_instances.py`** — Load the merged ontology and `tests/data/twinship-test-instances.ttl` into a GraphDB test repository for the strict CQ tests (see [tests/README.md](../tests/README.md)).
+- **`test-hostinger-deployment.sh`** — Run the deployment rsync by hand (see [docs/SERVER_DEPLOYMENT.md](../docs/SERVER_DEPLOYMENT.md)).
+
 ### Legacy Scripts
 
-- **`extract_imo_compendium.py`** — Download and extract the IMO Compendium (FAL.5/Circ.56) to CSV. Outputs the full-compendium CSV to `model/external/imo/imo_compendium_all.csv` (gitignored, not redistributable under the IMO terms of use) and transient working artifacts to `data/`. Use `align_imo.py` for systematic multi-module alignment; use this script for ad-hoc keyword searches with `--keywords`.
-- **`generate_stats_table.py`** — Generate ontology statistics table for STATISTICS.md
-- **`generate_docs.sh`** — Older documentation generation script (superseded by generate_website.sh)
-- **`setup_webvowl.py`** — Legacy WebVOWL setup (superseded by WIDOCO's built-in converter)
-
-### Development/Debug Scripts
-
-These scripts were used during development and have been removed.
+- **`generate_docs.sh`** — Older documentation script, superseded by `generate_website.sh`.
+- **`setup_webvowl.py`** — Older WebVOWL setup, superseded by WIDOCO's built-in converter.
 
 ### generate_website.sh - Master Pipeline
 
@@ -189,7 +136,7 @@ These scripts were used during development and have been removed.
 
 **Requirements:**
 - Python 3.9+ with rdflib (install: `uv sync`)
-- Java 11+ (for WIDOCO) — the build passes `-Dfile.encoding=UTF-8` to Java automatically, which is required on Windows to prevent WIDOCO writing `ontology.json` in cp1252 instead of UTF-8
+- Java 17+ (for WIDOCO) — the build passes `-Dfile.encoding=UTF-8` to Java automatically, which is required on Windows to prevent WIDOCO writing `ontology.json` in cp1252 instead of UTF-8
 
 **Usage:**
 
@@ -207,44 +154,9 @@ These scripts were used during development and have been removed.
     --verbose
 ```
 
+Properties with several domains get one virtual property per domain in the WebVOWL source (e.g. `partOf_viz1`, `partOf_viz2`), so WebVOWL shows no blank union nodes.
+
 **Output:**
-- `build/*.ttl` - All intermediate ontology files
-- `docs/website/index.html` - Landing page
-- `docs/website/documentation/` - WIDOCO-generated documentation
-- `docs/website/documentation/webvowl/` - Clean WebVOWL visualization
-
-
-## Website Generation
-
-### Overview
-
-The TwinShip ontology uses **industry-standard tools** for documentation and visualization:
-
-- **[WIDOCO](https://github.com/dgarijo/Widoco)** (WIzard for DOCumenting Ontologies) - Most complete documentation generator
-  - Comprehensive HTML documentation with cross-references
-  - Auto-generated UML diagrams
-  - Full metadata and provenance support
-  
-- **[WebVOWL](http://vowl.visualdataweb.org/)** - Interactive graph visualization
-  - Force-directed graph layout
-  - Filter by class/property type
-  - Search and export capabilities
-
-### Quick Start
-
-```bash
-# Generate complete website (documentation + visualization + landing page)
-./scripts/generate_website.sh
-
-# View the result
-open docs/website/index.html
-
-# Or serve locally
-./serve_website.sh
-# Then open: http://localhost:8000
-```
-
-### Output Structure
 
 ```
 build/                                          # Intermediate ontology files
@@ -253,13 +165,13 @@ build/                                          # Intermediate ontology files
 ├── twinship-core-complete-docs.ttl            # TwinShip classes only
 ├── twinship-core-complete-docs-viz.ttl        # For documentation (no virtual props)
 ├── twinship-core-complete-viz-clean.ttl       # TwinShip+IDO only
-└── twinship-core-complete-viz-clean-minimal.ttl # Final WebVOWL source
+├── twinship-core-complete-viz-clean-minimal.ttl # Final WebVOWL source
+└── twinship-shapes.ttl                        # Merged SHACL shapes
 
 docs/website/
 ├── index.html                                  # Landing page
 └── documentation/                              # WIDOCO output
     ├── index-en.html                          # Main documentation
-    ├── sections/                              # Documentation sections
     ├── resources/                             # CSS, diagrams, images
     └── webvowl/                               # Clean WebVOWL visualization
         ├── index.html                         # WebVOWL viewer
@@ -278,7 +190,7 @@ Generates comprehensive HTML documentation using WIDOCO with built-in OWL2VOWL f
 - Creates embedded WebVOWL viewer in documentation
 
 **Requirements:**
-- Java 11+ (WIDOCO jar downloaded automatically on first run)
+- Java 17+ (WIDOCO jar downloaded automatically on first run)
 - Python 3.9+ with rdflib
 
 **Usage:**
@@ -296,7 +208,6 @@ python scripts/generate_widoco_docs.py --no-diagram model.ttl
 **Output:**
 - `documentation/index-en.html` - Main documentation
 - `documentation/webvowl/` - Embedded WebVOWL visualization
-- `documentation/sections/` - Individual documentation sections
 
 ### enhance_widoco_html.py - WIDOCO HTML Enhancer
 
@@ -417,7 +328,7 @@ python scripts/strip_for_webvowl.py input.ttl output.ttl
 Merges duplicate rdfs:Literal nodes in WebVOWL JSON generated by OWL2VOWL.
 
 **What it does:**
-- OWL2VOWL creates separate Literal nodes for each datatype property (causes 172 "classes")
+- OWL2VOWL creates separate Literal nodes for each datatype property
 - Merges all duplicate Literal nodes into a single node
 - Updates property references to point to the merged node
 - Reduces the many duplicate Literal nodes to one
@@ -446,211 +357,20 @@ Merges a modular ontology (with owl:imports) into a single self-contained file b
 **Usage:**
 
 ```bash
-# Merge twinship-core.ttl (base + all modules) into single file
-python scripts/merge_modules.py --auto model/twinship-core.ttl
-# Creates: model/twinship-core-complete.ttl
-
-# Merge with explicit catalog
-python scripts/merge_modules.py \
-    --catalog model/catalog-v001.xml \
-    --auto model/twinship-core.ttl
-
-# Use specific catalog file
+# Merge base + all modules into build/ (as in CI and the tests)
 python scripts/merge_modules.py \
     --catalog model/catalog-v001.xml \
     model/twinship-core.ttl \
-    output.ttl
+    build/twinship-core-complete.ttl
+
+# --auto writes <input>-complete.ttl next to the input (here: model/twinship-core-complete.ttl)
+python scripts/merge_modules.py --auto model/twinship-core.ttl
 
 # Keep import statements (default removes them)
 python scripts/merge_modules.py --keep-imports input.ttl output.ttl
 
 # Verbose output
 python scripts/merge_modules.py --verbose --auto model/twinship-core.ttl
-```
-
-**Example transformation:**
-
-Before (modular):
-```turtle
-# twinship-core.ttl
-@prefix : <https://twin-ship.eu/> .
-:twinship-core a owl:Ontology ;
-    owl:imports <https://twin-ship.eu/twinship/vessel> ,
-                <https://twin-ship.eu/twinship/weather-conditions> .
-```
-
-After (merged):
-```turtle
-# twinship-complete.ttl - single file with all content
-@prefix : <https://twin-ship.eu/> .
-:twinship-core a owl:Ontology .
-# All engine module content here
-# All hull module content here
-```
-
-### generate_viz_ontology.py
-
-Converts restriction-based ontologies to simplified domain/range versions for better visualization in tools like OWLViz, WebVOWL, and Protégé.
-
-**What it does:**
-- Extracts `rdfs:domain` from `owl:Restriction` patterns
-- Removes verbose blank node restrictions from class definitions
-- Preserves all property definitions and metadata
-- Keeps only named superclass relationships
-- Maintains ontology annotations and individuals
-
-**Usage:**
-
-```bash
-# Basic usage
-python scripts/generate_viz_ontology.py input.ttl output.ttl
-
-# Auto-generate output filename (adds '-viz' suffix)
-python scripts/generate_viz_ontology.py --auto model/twinship-core.ttl
-# Creates: model/twinship-core-viz.ttl
-
-# Specify output format explicitly
-python scripts/generate_viz_ontology.py --format xml input.ttl output.owl
-
-# Verbose output
-python scripts/generate_viz_ontology.py --verbose --auto model/twinship-core.ttl
-```
-
-**Example transformation:**
-
-Before (with restrictions):
-```turtle
-:twDisplacementMaxInMT a owl:DatatypeProperty ;
-    rdfs:range xsd:double .
-
-:VesselSystem a owl:Class ;
-    rdfs:subClassOf :TwinShipInanimatePhysicalObject,
-        [ owl:onProperty :twDisplacementMaxInMT ;
-          owl:someValuesFrom xsd:double ],
-        [ owl:onProperty :twVesselDraftAftMaxInM ;
-          owl:someValuesFrom xsd:double ] .
-```
-
-After (visualization-friendly):
-```turtle
-:twDisplacementMaxInMT a owl:DatatypeProperty ;
-    rdfs:domain :VesselSystem ;
-    rdfs:range xsd:double .
-
-:twVesselDraftAftMaxInM a owl:DatatypeProperty ;
-    rdfs:domain :VesselSystem ;
-    rdfs:range xsd:double .
-
-:VesselSystem a owl:Class ;
-    rdfs:subClassOf :TwinShipInanimatePhysicalObject .
-```
-
-## Typical Workflows
-
-### Complete Documentation Generation (Recommended)
-
-```bash
-# One command for everything
-./scripts/generate_website.sh --verbose
-
-# Opens: docs/website/index.html
-```
-
-### Step-by-Step (Advanced)
-
-```bash
-# 1. Maintain modular ontology (for development)
-#    model/modules/*.ttl (vessel, weather-conditions, operational-modes, operational-context, statistics)
-#    model/twinship-core.ttl (imports all)
-
-# 2. Merge modules into complete file
-python scripts/merge_modules.py --auto --verbose model/twinship-core.ttl
-# → Creates: model/twinship-core-complete.ttl
-
-# 3. Generate visualization-friendly version
-python scripts/generate_viz_ontology.py --auto --verbose model/twinship-core-complete.ttl
-# → Creates: model/twinship-core-complete-viz.ttl
-
-# 4. Generate documentation with your preferred tool
-# Using LODE:
-lode -i model/twinship-core-complete-viz.ttl -o docs/ontology/index.html
-
-# Using Widoco:
-widoco -ontFile model/twinship-core-complete-viz.ttl -outFolder docs/ontology
-
-# Using pyLODE:
-pylode -i model/twinship-core-complete-viz.ttl -o docs/ontology/index.html
-```
-
-## Working with Modular Structure
-
-### Processing Individual Modules
-
-```bash
-# Generate documentation for just the vessel module
-python scripts/merge_modules.py --catalog model/catalog-v001.xml --auto model/modules/vessel.ttl
-python scripts/generate_viz_ontology.py --auto model/modules/vessel-complete.ttl
-# Creates: model/modules/vessel-complete.ttl and vessel-complete-viz.ttl
-```
-
-### Processing Complete Ontology
-
-```bash
-# Generate documentation for complete TwinShip ontology (recommended)
-python scripts/merge_modules.py --auto model/twinship-core.ttl
-python scripts/generate_viz_ontology.py --auto model/twinship-core-complete.ttl
-# Creates: model/twinship-core-complete.ttl and twinship-core-complete-viz.ttl
-```
-
-### Development vs. Distribution
-
-```bash
-# For DEVELOPMENT (maintain these files):
-model/twinship-base.ttl            # Foundation ontology
-model/twinship-core.ttl            # Aggregate (imports base + modules)
-model/modules/*.ttl                # Domain modules with restrictions
-
-# For DISTRIBUTION (generate these as needed):
-model/twinship-core-complete.ttl      # Single-file, all imports merged
-model/twinship-core-complete-viz.ttl  # + domain/range for visualization
-
-# For DOCUMENTATION (generate from viz version):
-docs/ontology/index.html           # Human-readable HTML docs
-```
-
-### Understanding the Pipeline
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│ Source: Modular Structure                                    │
-├─────────────────────────────────────────────────────────────┤
-│ twinship-base.ttl  (foundation)                             │
-│ twinship-core.ttl  (imports base + modules)                 │
-│ modules/*.ttl      (restriction-based)                      │
-└────────────────┬────────────────────────────────────────────┘
-                 │
-                 ▼ merge_modules.py
-┌─────────────────────────────────────────────────────────────┐
-│ Intermediate: Complete Merged File                          │
-├─────────────────────────────────────────────────────────────┤
-│ twinship-core-complete.ttl                                  │
-│ (Single file with all content, restriction-based)           │
-└────────────────┬────────────────────────────────────────────┘
-                 │
-                 ▼ generate_viz_ontology.py
-┌─────────────────────────────────────────────────────────────┐
-│ Output: Visualization-Friendly                              │
-├─────────────────────────────────────────────────────────────┤
-│ twinship-core-complete-viz.ttl                              │
-│ (Single file, domain/range instead of restrictions)         │
-└────────────────┬────────────────────────────────────────────┘
-                 │
-                 ▼ LODE/Widoco
-┌─────────────────────────────────────────────────────────────┐
-│ Final: HTML Documentation                                   │
-├─────────────────────────────────────────────────────────────┤
-│ docs/ontology/index.html                                    │
-└─────────────────────────────────────────────────────────────┘
 ```
 
 ## Adding New Scripts
