@@ -1,0 +1,384 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix tws: <https://twin-ship.eu/twinship#> .
+@prefix twsh: <https://twin-ship.eu/twinship/shapes#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Shapes for voyages, voyage legs, waypoints and their weather, draft and trim conditions
+# (operational-context, weather-conditions and vessel modules).
+# Date-times must carry a timezone (the ontology states them in UTC); without one, the
+# comparison of start and end times is not reliable.
+
+twsh:VoyageShape a sh:NodeShape ;
+    sh:targetClass tws:Voyage ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:uniqueLang true ;
+        sh:message "Voyage label must be a string or language-tagged string, at most one per language" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasDeparturePort ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class tws:Port ;
+        sh:message "Voyage must have exactly one departure port" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasArrivalPort ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class tws:Port ;
+        sh:message "Voyage must have exactly one arrival port" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasVoyageLeg ;
+        sh:class tws:VoyageLeg ;
+        sh:message "Voyage legs must be voyage legs" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasDraftCondition ;
+        sh:class tws:DraftCondition ;
+        sh:message "Draft condition must be a draft condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasTrimCondition ;
+        sh:class tws:TrimCondition ;
+        sh:message "Trim condition must be a trim condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageIdentifier ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Voyage identifier must be a single string" ;
+    ] ;
+    sh:property [
+        sh:path tws:twDeparturePortCode ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Departure port code must be a single string" ;
+    ] ;
+    sh:property [
+        sh:path tws:twArrivalPortCode ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Arrival port code must be a single string" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageEstimatedStartTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:lessThanOrEquals tws:twVoyageEstimatedEndTime ;
+        sh:message "Estimated start time must be a single date-time with a timezone, not after the estimated end time" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageEstimatedEndTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "Estimated end time must be a single date-time with a timezone" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageActualStartTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:lessThanOrEquals tws:twVoyageActualEndTime ;
+        sh:message "Actual start time must be a single date-time with a timezone, not after the actual end time" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageActualEndTime ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "Actual end time must be a single date-time with a timezone" ;
+    ] ;
+    sh:property [
+        sh:path tws:twVoyageDurationInHours ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Voyage duration must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twDistanceInNm ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Voyage distance must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twMeanSpeedInKnots ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Voyage mean speed must be a single non-negative number" ;
+    ] .
+
+twsh:VoyageLegShape a sh:NodeShape ;
+    sh:targetClass tws:VoyageLeg ;
+    # The leg may be linked from its voyage (hasVoyageLeg), to it (observedDuringVoyage), or both;
+    # together they must name exactly one voyage.
+    sh:property [
+        sh:path [ sh:alternativePath ( tws:observedDuringVoyage [ sh:inversePath tws:hasVoyageLeg ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class tws:Voyage ;
+        sh:message "Voyage leg must belong to exactly one voyage (hasVoyageLeg or observedDuringVoyage)" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasStartWayPoint ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class tws:WayPoint ;
+        sh:message "Voyage leg must have exactly one start waypoint" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasEndWayPoint ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class tws:WayPoint ;
+        sh:message "Voyage leg must have exactly one end waypoint" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasDeparturePort ;
+        sh:maxCount 1 ;
+        sh:class tws:Port ;
+        sh:message "Voyage leg has at most one departure port" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasArrivalPort ;
+        sh:maxCount 1 ;
+        sh:class tws:Port ;
+        sh:message "Voyage leg has at most one arrival port" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasWeatherCondition ;
+        sh:class tws:WeatherCondition ;
+        sh:message "Weather condition must be a weather condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasDraftCondition ;
+        sh:class tws:DraftCondition ;
+        sh:message "Draft condition must be a draft condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasTrimCondition ;
+        sh:class tws:TrimCondition ;
+        sh:message "Trim condition must be a trim condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:twDistanceInNm ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg distance must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twMeanSpeedInKnots ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg mean speed must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twStateLabel ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Leg state label must be a single string" ;
+    ] ;
+    sh:property [
+        sh:path tws:twStateDurationInHours ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg state duration must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twTimeSharePercentage ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 100 ;
+        sh:message "Leg time share must be a single number from 0 to 100" ;
+    ] ;
+    sh:property [
+        sh:path tws:twEngineSpeedInRevPerMin ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg engine speed must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twEngineLoadPercentage ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Leg engine load must be a single non-negative number (it may exceed 100)" ;
+    ] .
+
+twsh:WayPointShape a sh:NodeShape ;
+    sh:targetClass tws:WayPoint ;
+    sh:property [
+        sh:path tws:twWayPointLatitude ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive -90 ;
+        sh:maxInclusive 90 ;
+        sh:message "Waypoint must have exactly one latitude between -90 and 90" ;
+    ] ;
+    sh:property [
+        sh:path tws:twWayPointLongitude ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive -180 ;
+        sh:maxInclusive 180 ;
+        sh:message "Waypoint must have exactly one longitude between -180 and 180" ;
+    ] ;
+    sh:property [
+        sh:path tws:twWayPointTimestamp ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "Waypoint timestamp must be a single date-time with a timezone" ;
+    ] .
+
+twsh:PortShape a sh:NodeShape ;
+    sh:targetClass tws:Port ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+        sh:uniqueLang true ;
+        sh:message "Port label must be a string or language-tagged string, at most one per language" ;
+    ] .
+
+twsh:WeatherConditionShape a sh:NodeShape ;
+    sh:targetClass tws:WeatherCondition ;
+    sh:property [
+        sh:path tws:hasWindCondition ;
+        sh:class tws:WindCondition ;
+        sh:message "Wind condition must be a wind condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasWaveCondition ;
+        sh:class tws:WaveCondition ;
+        sh:message "Wave condition must be a wave condition" ;
+    ] ;
+    sh:property [
+        sh:path tws:hasCurrentCondition ;
+        sh:class tws:CurrentCondition ;
+        sh:message "Current condition must be a current condition" ;
+    ] .
+
+twsh:WindConditionShape a sh:NodeShape ;
+    sh:targetClass tws:WindCondition ;
+    sh:property [
+        sh:path tws:twWindSpeedInKnots ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Wind speed must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twWindDirectionInDegrees ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 360 ;
+        sh:message "Wind direction must be a single number from 0 to 360" ;
+    ] .
+
+twsh:WaveConditionShape a sh:NodeShape ;
+    sh:targetClass tws:WaveCondition ;
+    sh:property [
+        sh:path tws:twSeaHeightInMeters ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Sea height must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twSeaDirectionInDegrees ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 360 ;
+        sh:message "Sea direction must be a single number from 0 to 360" ;
+    ] ;
+    sh:property [
+        sh:path tws:twSwellHeightInMeters ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Swell height must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twSwellDirectionInDegrees ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 360 ;
+        sh:message "Swell direction must be a single number from 0 to 360" ;
+    ] .
+
+twsh:CurrentConditionShape a sh:NodeShape ;
+    sh:targetClass tws:CurrentCondition ;
+    sh:property [
+        sh:path tws:twCurrentDirectionInDegrees ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 360 ;
+        sh:message "Current direction must be a single number from 0 to 360" ;
+    ] .
+
+twsh:DraftConditionShape a sh:NodeShape ;
+    sh:targetClass tws:DraftCondition ;
+    sh:property [
+        sh:path tws:twForeDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Fore draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twAftDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Aft draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twBowDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Bow draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twSternDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Stern draft must be a single non-negative number" ;
+    ] ;
+    sh:property [
+        sh:path tws:twMeanDraftInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:message "Mean draft must be a single non-negative number" ;
+    ] .
+
+twsh:TrimConditionShape a sh:NodeShape ;
+    sh:targetClass tws:TrimCondition ;
+    sh:property [
+        sh:path tws:twTrimInM ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:message "Trim must be a single number (negative is allowed)" ;
+    ] .

@@ -1,6 +1,6 @@
 # TwinShip SHACL shapes
 
-Closed-world SHACL validation profile for TwinShip vessel and vessel component instance data (the vessel, engines, gensets, propellers, gearboxes, fuels, energy and efficiency systems) and for vessel-specific operational modes and bins.
+Closed-world SHACL validation profile for TwinShip vessel and vessel component instance data (the vessel, engines, gensets, propellers, gearboxes, fuels, energy and efficiency systems), for vessel-specific operational modes and bins, and for voyages with their legs, waypoints and conditions.
 
 ## What the shapes check
 
@@ -11,6 +11,7 @@ Closed-world SHACL validation profile for TwinShip vessel and vessel component i
 - Labels are strings or language-tagged strings, with at most one per language.
 - The vessel (`vessel.ttl`): at most one displacement, draft and depth-of-water value each, as a number.
 - Operational modes and bins (`operational_modes.ttl`): engine, draft and trim modes and vessel speed bins have at most one value per bound, non-negative where physical (trim may be negative), and a lower bound not above the upper bound; equal bounds and open-ended ranges are allowed. Draft–trim modes have exactly one draft and one trim mode, and speed bins exactly one speed reference.
+- Voyages (`voyages.ttl`): a voyage has exactly one departure and one arrival port; a leg belongs to exactly one voyage, stated from either side (`hasVoyageLeg` or `observedDuringVoyage`), and has exactly one start and one end waypoint; a waypoint has exactly one latitude (−90 to 90) and longitude (−180 to 180). Distances, speeds, durations, engine speed and load, sea and swell heights and drafts are not negative, a leg's time share is 0 to 100, wind, sea, swell and current directions are 0 to 360, date-times carry a timezone, and an estimated or actual start time is not after the matching end time. Weather, draft and trim conditions are optional.
 
 ## Relation to the ontology
 
@@ -35,7 +36,7 @@ From Python, parse all files into one graph and call `pyshacl.validate(data, sha
 
 ## Scope
 
-The shapes cover the vessel and its components, and the operational modes and vessel speed bins. There are no shapes yet for the rest of the operational-context module (voyages, observations, summaries) or for the weather-conditions and statistics modules. Cross-checks between modes, such as overlaps or gaps between bins and `twEngineModeCount` against the number of modes, are not included.
+The shapes cover the vessel and its components, the operational modes and vessel speed bins, and voyages with their legs, waypoints, ports and weather, draft and trim conditions. There are no shapes yet for observations and summaries in the operational-context module or for the statistics module. Cross-checks between modes, such as overlaps or gaps between bins and `twEngineModeCount` against the number of modes, are not included.
 
 Rules that depend on a particular data producer or vessel configuration are not included. They stay in [twinship-data-pipeline](https://github.com/twinship-eu/twinship-data-pipeline). Examples: the closed list of allowed classes, propulsion-chain and PMS connectivity rules, the vessel completeness rules (at least one engine or genset, at least one propeller), and checks that both directions of the symmetric IDO connection properties are stated.
 
