@@ -20,8 +20,8 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rightsHolder "TwinShip Consortium" ;
     pav:createdOn "2026-06-18T00:00:00+00:00"^^xsd:dateTime ;
-    pav:lastUpdateOn "2026-12-04T00:00:00+00:00"^^xsd:dateTime ;
-    pav:version "0.2.1" ;
+    pav:lastUpdateOn "2026-12-21T00:00:00+00:00"^^xsd:dateTime ;
+    pav:version "0.3.0" ;
     rdfs:comment """QUDT quantity and unit family classes for the TwinShip ontology.
 
 Modeling approach (Nexus advanced pattern):
@@ -46,7 +46,7 @@ Coexistence with XSD data properties:
     owl:imports <http://qudt.org/schema/qudt/>,
         <http://qudt.org/vocab/quantitykind/>,
         <http://qudt.org/vocab/unit/> ;
-    owl:versionIRI <https://twin-ship.eu/twinship/qudt-vocabulary/0.2.1> .
+    owl:versionIRI <https://twin-ship.eu/twinship/qudt-vocabulary/0.3.0> .
 
 
 # #################################################################

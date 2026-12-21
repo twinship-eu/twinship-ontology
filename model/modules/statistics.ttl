@@ -11,7 +11,7 @@
 
 <https://twin-ship.eu/twinship/statistics> a owl:Ontology ;
     rdfs:label "TwinShip Statistics Module" ;
-    owl:versionIRI <https://twin-ship.eu/twinship/statistics/0.2.1> ;
+    owl:versionIRI <https://twin-ship.eu/twinship/statistics/0.3.0> ;
     dcterms:title "TwinShip Statistics Module"@en ;
     dcterms:description "This module defines TwinShip-native estimation, prediction, and statistical model concepts for vessel operational analysis. The module does not import VesselAI or DUL. "@en ;
     dcterms:creator "TwinShip Project" ;
@@ -20,8 +20,8 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rightsHolder "TwinShip Consortium" ;
     pav:createdOn "2026-06-22T00:00:00+00:00"^^xsd:dateTime ;
-    pav:lastUpdateOn "2026-12-04T00:00:00+00:00"^^xsd:dateTime ;
-    pav:version "0.2.1" ;
+    pav:lastUpdateOn "2026-12-21T00:00:00+00:00"^^xsd:dateTime ;
+    pav:version "0.3.0" ;
     owl:imports <https://twin-ship.eu/twinship/base>,
         <https://twin-ship.eu/twinship/operational-modes>,
         <https://twin-ship.eu/twinship/operational-context>,

@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-### Changed
+## [0.3.0] - 2026-12-21
 
-- **Review tiers:** the reviewer agent states its effort (Fable, high); a change to documentation only may be reviewed on Sonnet at medium effort (`docs/review-guidelines.md`).
+### Changed
+- **Breaking:** statistics module properties renamed to the naming rules (object properties `has…`): `twObservedQuality` → `hasObservedQuality`, `isPredictionForVoyageLeg` → `hasPredictionForVoyageLeg`, `isEstimationForVoyageLeg` → `hasEstimationForVoyageLeg`, `wasGeneratedByPredictionProcess` → `hasPredictionProcess`, `wasGeneratedByEstimationProcess` → `hasEstimationProcess`, `usesObservation` → `hasObservation`, `trainedOnDataset` → `hasTrainingDataset`, `documentsModel` → `hasModel`, `describesDataset` → `hasDescriptionForDataset`
+- Competency queries CQE-07 to CQE-10, CQE-20 to CQE-22, CQE-26, CQE-28, CQE-30 and CQE-31 use the new names
+- CQE-12 links the vessel to its voyages and engines and returns the leg's observed fuel mass with the fuel's CH4, CO2 and N2O emission factors, instead of computing CO2 per nautical mile
+- Review tiers: the reviewer agent states its effort (Fable, high); a change to documentation only may be reviewed on Sonnet at medium effort (`docs/review-guidelines.md`)
+
+### Removed
+- **Breaking:** `predictsFeature`, `estimatesFeature`, `twLowerBoundValue`, `twUpperBoundValue` and `twConfidenceLevelValue` (unfinished; prediction intervals are left for a later version)
+- **Breaking:** `FeatureContribution`, `hasFeatureContribution`, `contributedFeature` and `twContributionValue` are commented out until they are needed
+- CQE-07 no longer returns the estimated feature, since `estimatesFeature` was removed
 
 ## [0.2.1] - 2026-12-04
 

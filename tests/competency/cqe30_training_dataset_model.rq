@@ -1,6 +1,6 @@
 # CQE-30 — Which dataset was used to train this statistical model?
 #
-# Coverage: Instance-level. Requires a VesselPerformanceModel linked to a TrainingData individual by trainedOnDataset.
+# Coverage: Instance-level. Requires a VesselPerformanceModel linked to a TrainingData individual by hasTrainingDataset.
 # Module:   statistics
 
 PREFIX :         <https://twin-ship.eu/twinship#>

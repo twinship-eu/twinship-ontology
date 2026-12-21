@@ -105,10 +105,10 @@ name = "statistics"
 module = "statistics"
 show_parents = false
 classes = [
-  "Prediction", "PredictionProcess", "PredictionResult", "Assumption", "FeatureContribution",
+  "Prediction", "PredictionProcess", "PredictionResult", "Assumption",
   "Estimation", "EstimationProcess", "Observation", "ObservableQuality",
   "VesselPerformanceModel", "VesselPerformanceStatistics", "ModelCard", "Dataset",
 ]
 external = ["VoyageLeg"]
 props = "count"
-hide_edges = ["hasQuantity*", "wasGeneratedBy*"]
+hide_edges = ["hasQuantity*", "hasPredictionProcess", "hasEstimationProcess"]

@@ -24,14 +24,14 @@
     dcterms:rightsHolder "TwinShip Consortium" ;
     dcterms:rights "Definitions quoted from the IMO Compendium on Facilitation and Electronic Business (FAL.5/Circ.56), i.e. dcterms:description values of properties with an IMO skos:notation code and dcterms:source <https://www.imo.org/>, remain © International Maritime Organization (IMO) and are not covered by CC BY 4.0."@en ;
     pav:createdOn "2026-05-21T00:00:00+00:00"^^xsd:dateTime ;
-    pav:lastUpdateOn "2026-12-04T00:00:00+00:00"^^xsd:dateTime ;
-    pav:version "0.2.1" ;
+    pav:lastUpdateOn "2026-12-21T00:00:00+00:00"^^xsd:dateTime ;
+    pav:version "0.3.0" ;
     rdfs:comment "Operational context module for TwinShip ontology. Imports twinship-base and twinship-operational-modes. The import of operational-modes enables range constraints on properties that reference OperatingState (e.g. summarisesOperatingState). No circular imports are introduced: operational-modes imports only base, and operational-context imports base + operational-modes. It also imports vessel, for restrictions that use vessel classes (VesselSystem, DraftCondition, TrimCondition, LoadingPreset); vessel imports only base." ;
     owl:imports <https://twin-ship.eu/twinship/base>,
         <https://twin-ship.eu/twinship/operational-modes>,
         <https://twin-ship.eu/twinship/weather-conditions>,
         <https://twin-ship.eu/twinship/vessel> ;
-    owl:versionIRI <https://twin-ship.eu/twinship/operational-context/0.2.1> .
+    owl:versionIRI <https://twin-ship.eu/twinship/operational-context/0.3.0> .
 
 # #################################################################
 # #

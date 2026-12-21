@@ -23,11 +23,11 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rightsHolder "TwinShip Consortium" ;
     pav:createdOn "2026-05-21T00:00:00+00:00"^^xsd:dateTime ;
-    pav:lastUpdateOn "2026-12-04T00:00:00+00:00"^^xsd:dateTime ;
-    pav:version "0.2.1" ;
+    pav:lastUpdateOn "2026-12-21T00:00:00+00:00"^^xsd:dateTime ;
+    pav:version "0.3.0" ;
     rdfs:comment "Operational modes module for TwinShip ontology. Imports only twinship-base. All mode and state classes extend TwinShipQuality. Object properties are subproperties of hasQuality. This module is the canonical location for all categorical mode/state concepts in TwinShip." ;
     owl:imports <https://twin-ship.eu/twinship/base> ;
-    owl:versionIRI <https://twin-ship.eu/twinship/operational-modes/0.2.1> .
+    owl:versionIRI <https://twin-ship.eu/twinship/operational-modes/0.3.0> .
 
 # #################################################################
 # #
