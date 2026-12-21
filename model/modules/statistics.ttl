@@ -16,7 +16,7 @@
     dcterms:description "This module defines TwinShip-native estimation, prediction, and statistical model concepts for vessel operational analysis. The module does not import VesselAI or DUL. "@en ;
     dcterms:creator "TwinShip Project" ;
     dcterms:created "2026-06-22"^^xsd:date ;
-    dcterms:modified "2026-12-04"^^xsd:date ;
+    dcterms:modified "2026-12-21"^^xsd:date ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:rightsHolder "TwinShip Consortium" ;
     pav:createdOn "2026-06-22T00:00:00+00:00"^^xsd:dateTime ;
@@ -31,7 +31,6 @@
 
 # NEED TO ADD:
 # :twModelParameter     : Represents coefficients, mean, standard deviation, bounds, breakpoints, etc., doesnt this fit in to Model card parameter "Parameter"
-# Look over if these classes should exist since they don't have CQ and are nisch to certain model: twLowerBoundValue, twUpperBoundValue, twConfidenceLevelValue
 # #################################################################
 # #
 # #    Classes — Information / Statistical Object Classes
@@ -52,7 +51,7 @@
     rdfs:label "Vessel Performance Model"@en ;
     rdfs:comment "A parameterized statistical model or algorithm artifact. Extends TwinShipInformationObject in the IDO-aligned TwinShip ontology. "@en ;
     rdfs:subClassOf :TwinShipInformationObject , 
-        [ a owl:Restriction ; owl:onProperty :hasTrainingDataset          ; owl:someValuesFrom :Dataset       ],
+        [ a owl:Restriction ; owl:onProperty :hasTrainingDataset          ; owl:someValuesFrom :TrainingData  ],
         [ a owl:Restriction ; owl:onProperty :twDocumentationSummary    ; owl:someValuesFrom xsd:string   ],
         [ a owl:Restriction ; owl:onProperty :hasModelCard              ; owl:someValuesFrom :ModelCard     ] .
 
@@ -514,7 +513,7 @@
 
 :hasModel a owl:ObjectProperty ;
     rdfs:label "has model"@en ;
-    rdfs:comment "Relates a model to its documentation collected in a model card."@en ;
+    rdfs:comment "Relates a model card to the model or statistics it documents."@en ;
     rdfs:range [ rdf:type owl:Class ;
                     owl:unionOf ( :VesselPerformanceStatistics :VesselPerformanceModel )
                 ]  ;

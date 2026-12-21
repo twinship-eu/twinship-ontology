@@ -1,10 +1,12 @@
 # CQE-12 — What are the emissions per nautical mile for each voyage leg?
 #
-# Coverage: Requires a VoyageLeg with distance and fuel consumption, plus a
-# vessel engine consuming fuel with a CO2 emission factor. Fuel consumption is
-# expressed in MT, calculation must convert it to kg before applying the
-# factor in g/kg and dividing by the leg distance in nautical miles.
-# Module:   statistics
+# Coverage: Requires a VoyageLeg with distance and an observed fuel mass, plus a
+# vessel engine consuming a fuel with a CO2 emission factor (CH4 and N2O are
+# optional). Fuel mass is in MT: convert to kg, apply the factor in g/kg and
+# divide by the leg distance in nautical miles. The observation is not tied to
+# an engine or fuel, so each leg's fuel mass repeats for every engine and fuel
+# of the vessel; don't sum the rows.
+# Module:   operational-context, vessel
 
 PREFIX :         <https://twin-ship.eu/twinship#>
 PREFIX ido:      <http://rds.posccaesar.org/ontology/lis14/rdl/>
@@ -12,12 +14,12 @@ PREFIX rdfs:     <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl:      <http://www.w3.org/2002/07/owl#>
 PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?vessel ?voyage ?voyageLeg ?fuelConsumedInMT ?legDistanceInNm ?engine ?fuel
+SELECT DISTINCT ?vessel ?voyage ?voyageLeg ?fuelObs ?fuelConsumedInMT ?legDistanceInNm ?engine ?fuel
        ?ch4EmissionFactorGPerKgFuel ?co2EmissionFactorGPerKgFuel ?n2oEmissionFactorGPerKgFuel
 WHERE {
         ?vessel a ?vesselSystem ;
                 :hasVoyage ?voyage .
-        ?vesselSystem rdfs:subClassOf :VesselSystem .
+        ?vesselSystem rdfs:subClassOf* :VesselSystem .
         ?voyage a :Voyage;
                 :hasVoyageLeg ?voyageLeg .
         ?voyageLeg a :VoyageLeg ;
@@ -28,10 +30,10 @@ WHERE {
         ?engine ido:partOf ?vessel ;
                 a ?engineSystem ;
                 :consume ?fuel .
-        ?engineSystem rdfs:subClassOf :EngineSystem .
+        ?engineSystem rdfs:subClassOf* :EngineSystem .
 
         OPTIONAL { ?fuel :twFuelEmissionFactorCH4InGPerKgFuel ?ch4EmissionFactorGPerKgFuel}
-        OPTIONAL { ?fuel :twFuelEmissionFactorCo2InGPerKgFuel ?co2EmissionFactorGPerKgFuel}
+        ?fuel :twFuelEmissionFactorCo2InGPerKgFuel ?co2EmissionFactorGPerKgFuel .
         OPTIONAL { ?fuel :twFuelEmissionFactorN2OInGPerKgFuel ?n2oEmissionFactorGPerKgFuel}
         
 }
