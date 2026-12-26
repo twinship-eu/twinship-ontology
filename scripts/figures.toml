@@ -93,7 +93,7 @@ name = "operational-modes"
 module = "operational-modes"
 props = "all"
 show_parents = false
-external = ["VoyageLeg", "VesselSpeedBin", "Assumption"]
+external = ["VoyageLeg", "VesselSpeedBin"]
 inbound = true
 
 [[figure]]
