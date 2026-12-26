@@ -159,8 +159,8 @@ pipeline (0.4.0):
 | CQE-01 | What are the current fuel consumption and CO₂ emissions of the vessel for the ongoing voyage? | Instance data missing | [`cqe01_current_fuel_consumption_emission.rq`](../../tests/competency/cqe01_current_fuel_consumption_emission.rq) |
 | CQE-02 | What is the current fuel consumption rate (MT/hr) and total fuel consumption (MT) for each vessel's Main Engine System and Auxiliary Engine System?  | Instance data missing | [`cqe02_current_fc_rate_engines.rq`](../../tests/competency/cqe02_current_fc_rate_engines.rq) |
 | CQE-03 | Which weather conditions correlate with speed reduction? | Instance-testable | [`cqe03_weather_speed_correlation.rq`](../../tests/competency/cqe03_weather_speed_correlation.rq) |
-| CQE-04 | Which operational parameters influence vessel emissions? | Out of scope: needs ontology extensions (see the paper's §9) | — |
-| CQE-05 | Which weather conditions contribute to increased vessel energy efficiency | Out of scope: needs ontology extensions (see the paper's §9) | — |
+| CQE-04 | Which operational parameters influence vessel emissions? | Out of scope: needs ontology extensions (future work) | — |
+| CQE-05 | Which weather conditions contribute to increased vessel energy efficiency | Out of scope: needs ontology extensions (future work) | — |
 | CQE-06 | How do weather conditions affect fuel consumption on Voyage leg and Voyage? | Instance data missing | — |
 
 ---
@@ -178,9 +178,9 @@ pipeline (0.4.0):
 | CQE-11 | How do predicted emissions differ between alternative speeds for the remainder of the voyage? | Instance data missing | — |
 | CQE-12 | What are the emissions per nautical mile for each voyage leg? | Instance data missing | [`cqe12_emission_averga_voyage_leg.rq`](../../tests/competency/cqe12_emission_averga_voyage_leg.rq) |
 | CQE-13 | What are the predicted emissions after changing speed for Voyage leg? | Instance data missing | — |
-| CQE-14 | How does the predicted fuel consumption differ between alternative itineraries for the same voyage objective? | Out of scope: needs ontology extensions (see the paper's §9) | — |
-| CQE-15 | How does Just-in-Time arrival affect predicted fuel consumption and emissions compared to arriving early? | Out of scope: needs ontology extensions (see the paper's §9) | — |
-| CQE-16 | How do predicted fuel cost and emissions differ between voyage plans satisfying different voyage objectives? | Out of scope: needs ontology extensions (see the paper's §9) | — |
+| CQE-14 | How does the predicted fuel consumption differ between alternative itineraries for the same voyage objective? | Out of scope: needs ontology extensions (future work) | — |
+| CQE-15 | How does Just-in-Time arrival affect predicted fuel consumption and emissions compared to arriving early? | Out of scope: needs ontology extensions (future work) | — |
+| CQE-16 | How do predicted fuel cost and emissions differ between voyage plans satisfying different voyage objectives? | Out of scope: needs ontology extensions (future work) | — |
 | CQE-17 | How do predicted emissions differ between engine operational modes under the same speed condition? | Instance data missing | — |
 | CQE-18 | How do predicted emissions differ between trim/draft configurations? | Instance data missing | — |
 
@@ -193,17 +193,17 @@ pipeline (0.4.0):
 
 | CQ No. | Competency Question | Status | Test file |
 |--------|---------------------|--------|-----------|
-| CQE-19 | Is the emission value observed or estimated? | Out of scope: needs ontology extensions (see the paper's §9) | — |
+| CQE-19 | Is the emission value observed or estimated? | Out of scope: needs ontology extensions (future work) | — |
 | CQE-20 | Which prediction belongs to Voyage leg? | Instance data missing | [`cqe20_prediction_voyage_leg.rq`](../../tests/competency/cqe20_prediction_voyage_leg.rq) |
 | CQE-21 | Which estimation belongs to Voyage? | Instance data missing | [`cqe21_estimation_voyage.rq`](../../tests/competency/cqe21_estimation_voyage.rq) |
 | CQE-22 | For which voyage leg is the prediction valid? | Instance data missing | [`cqe22_prediction_voyage_leg_valid.rq`](../../tests/competency/cqe22_prediction_voyage_leg_valid.rq) |
 | CQE-23 | Which statistical model was used to generate a prediction and which input variables were included? | Instance data missing | — |
-| CQE-24 | Which synthetic voyage scenarios were generated for a vessel and what assumptions were used? | Out of scope: needs ontology extensions (see the paper's §9) | — |
-| CQE-25 | What confidence level /(model parameters) is associated with the predicted fuel consumption for a voyage leg / voyage? | Out of scope: needs ontology extensions (see the paper's §9) | — |
+| CQE-24 | Which synthetic voyage scenarios were generated for a vessel and what assumptions were used? | Out of scope: needs ontology extensions (future work) | — |
+| CQE-25 | What confidence level /(model parameters) is associated with the predicted fuel consumption for a voyage leg / voyage? | Out of scope: needs ontology extensions (future work) | — |
 | CQE-26 | Which current observations were used to generate a given prediction? | Instance data missing | [`cqe26_prediction_observations.rq`](../../tests/competency/cqe26_prediction_observations.rq) |
 | CQE-27 | Which weather conditions were used to generate the prediction? | Instance data missing | [`cqe27_prediction_weather_conditions.rq`](../../tests/competency/cqe27_prediction_weather_conditions.rq) |
 | CQE-28 | Which engine operational mode was assumed for the predicted voyage? | Instance data missing | [`cqe28_prediction_engine_mode.rq`](../../tests/competency/cqe28_prediction_engine_mode.rq) |
-| CQE-29 | Which operational parameters contributed to the prediction and to what extent? | Out of scope: needs ontology extensions (see the paper's §9) | — |
+| CQE-29 | Which operational parameters contributed to the prediction and to what extent? | Out of scope: needs ontology extensions (future work) | — |
 | CQE-30 | Which dataset was used to train this statistical model? | Instance data missing | [`cqe30_training_dataset_model.rq`](../../tests/competency/cqe30_training_dataset_model.rq) |
 | CQE-31 | Which version of the statistical model generated this prediction? | Instance data missing | [`cqe31_prediction_model_version.rq`](../../tests/competency/cqe31_prediction_model_version.rq) |
 
