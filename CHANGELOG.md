@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Seven properties that are not maximum values are no longer sub-properties of `twPowerMaxInKW` or `twSpeedMaxInRevPerMin` but of `TwinShipDataProperties`: `twAUXLDShipServicesPowerInKW`, `twAUXLDHotelLoadPowerInKW`, `twGRSPowerInKW`, `twWASPPowerInKW`, `twALSPowerInKW`, `twDWPowerInKW`, `twEMSHSpeedInRevPerMin`; a query on the two parent properties no longer returns them
 - Competency queries CQE-07 to CQE-10, CQE-20 to CQE-22, CQE-26, CQE-28, CQE-30 and CQE-31 use the new names
 - CQE-12 links the vessel to its voyages and engines and returns the leg's observed fuel mass with the fuel's CH4, CO2 and N2O emission factors, instead of computing CO2 per nautical mile; rows are distinct and the class match follows `rdfs:subClassOf*`
-- Figures: the modules figure shows the TwinShip QUDT vocabulary (`twinship-qudt-vocabulary`) as a module imported by base, and base's description names IDO, QUDT and PAV as imports; the overview figure is regenerated with the v0.3.0 names
+- Figures: the modules figure shows the TwinShip QUDT vocabulary (`twinship-qudt-vocabulary`) as a module imported by base, and base's description names IDO, QUDT and PAV as imports
 - Competency-question catalogue (`docs/ontology/competency-questions.md`): the four statuses of the SWJ paper's assessment at v0.3.0 (Instance-testable, Instance data missing, Partial, Out of scope), links to the 52 query files, and an introduction without internal document names
 - Review tiers: the reviewer agent states its effort (Fable, high); a change to documentation only may be reviewed on Sonnet at medium effort (`docs/review-guidelines.md`)
 

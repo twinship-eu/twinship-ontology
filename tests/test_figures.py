@@ -80,3 +80,12 @@ def test_boxes_within_page(figures):
         for cid, x, y, w, h in boxes:
             assert x >= 0 and y >= 0, f"{path.name}: {cid} outside the page"
             assert x + w <= page_w + 1 and y + h <= page_h + 1, f"{path.name}: {cid} off page"
+
+
+def test_modules_figure_shows_qudt_vocabulary(figures):
+    path = next(r.path for r in figures if r.path.stem == "modules")
+    cells = list(ET.parse(path).getroot().iter("mxCell"))
+    assert any(c.get("id") == "m_qudt_vocabulary" and c.get("vertex") == "1" for c in cells)
+    assert any(
+        c.get("source") == "m_base" and c.get("target") == "m_qudt_vocabulary" for c in cells
+    ), "no import arrow from twinship-base to twinship-qudt-vocabulary"

@@ -41,7 +41,7 @@ MODULE_IRI = "https://twin-ship.eu/twinship/"
 
 BASE_FILE = "model/twinship-base.ttl"
 CORE_FILE = "model/twinship-core.ttl"
-# Read for the modules figure only (imports, description); its classes stay external
+# Read for its imports only (modules figure); its classes stay external
 QUDT_VOCAB_FILE = "model/twinship-qudt-vocabulary.ttl"
 MODULE_DIR = "model/modules"
 IDO_FILE = "model/external/IDO_20240503.ttl"
@@ -108,8 +108,8 @@ def _module_name(iri: str) -> str:
 def load_ontology() -> Ontology:
     """Parse base, core and the domain modules (IDO only for its object properties).
 
-    The TwinShip QUDT vocabulary counts as a module for imports and descriptions only,
-    so the module figures keep drawing its classes as external.
+    The TwinShip QUDT vocabulary counts as a module for its imports only, so the
+    module figures keep drawing its classes as external.
     """
     files = {"base": BASE_FILE, "core": CORE_FILE}
     for p in sorted(Path(MODULE_DIR).glob("*.ttl")):
@@ -422,7 +422,7 @@ def build_modules(fig: Figure, onto: Ontology, cfg: dict) -> tuple[list[Node], l
     nodes: dict[str, Node] = {}
     infra = ("base", "qudt-vocabulary", "core")  # file-name titles, grey
     names = ["base", "qudt-vocabulary", *sorted(m for m in onto.imports if m not in infra), "core"]
-    for m in [n for n in names if n in onto.imports]:
+    for m in names:
         f, s = MOD_CLR.get(m, CLR_EXTERNAL)
         title = f"twinship-{m}" if m in infra else m
         lines = [desc[m]] if m in desc else []
