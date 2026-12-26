@@ -22,7 +22,8 @@ hide_edges = ["hasQuantity*"]
 width = 900
 
 [module_descriptions]
-base = "IDO · QUDT · PAV; abstraction layer"
+base = "IDO · QUDT · PAV imports; abstraction layer"
+qudt-vocabulary = "TwinShip quantity and unit families"
 core = "Imports all modules"
 vessel = "Vessel systems, propulsion, energy, fuel"
 operational-context = "Voyages, legs, ports, profiles"
