@@ -41,6 +41,8 @@ MODULE_IRI = "https://twin-ship.eu/twinship/"
 
 BASE_FILE = "model/twinship-base.ttl"
 CORE_FILE = "model/twinship-core.ttl"
+# Read for the modules figure only (imports, description); its classes stay external
+QUDT_VOCAB_FILE = "model/twinship-qudt-vocabulary.ttl"
 MODULE_DIR = "model/modules"
 IDO_FILE = "model/external/IDO_20240503.ttl"
 
@@ -56,6 +58,7 @@ MOD_CLR: dict[str, tuple[str, str]] = {
     "statistics": ("#FFF2CC", "#D6B656"),
     "base": ("#F5F5F5", "#666666"),
     "core": ("#D4D4D4", "#333333"),
+    "qudt-vocabulary": ("#F5F5F5", "#666666"),
 }
 CLR_EXTERNAL = ("#F5F5F5", "#666666")
 
@@ -103,10 +106,16 @@ def _module_name(iri: str) -> str:
 
 
 def load_ontology() -> Ontology:
-    """Parse base, core and the domain modules (IDO only for its object properties)."""
+    """Parse base, core and the domain modules (IDO only for its object properties).
+
+    The TwinShip QUDT vocabulary counts as a module for imports and descriptions only,
+    so the module figures keep drawing its classes as external.
+    """
     files = {"base": BASE_FILE, "core": CORE_FILE}
     for p in sorted(Path(MODULE_DIR).glob("*.ttl")):
         files[p.stem] = str(p)
+    meta_files = {"qudt-vocabulary": QUDT_VOCAB_FILE}
+    meta_graphs = {name: Graph().parse(path, format="turtle") for name, path in meta_files.items()}
 
     graphs = {name: Graph().parse(path, format="turtle") for name, path in files.items()}
     obj_props: set[URIRef] = set()
@@ -116,15 +125,18 @@ def load_ontology() -> Ontology:
         data_props |= set(g.subjects(RDF.type, OWL.DatatypeProperty))
 
     onto = Ontology()
-    for name, g in graphs.items():
+    known = set(files) | set(meta_files)
+    for name, g in [*graphs.items(), *meta_graphs.items()]:
         imported = [_module_name(str(o)) for o in g.objects(None, OWL.imports)]
-        onto.imports[name] = sorted(m for m in imported if m in files and m != name)
+        onto.imports[name] = sorted(m for m in imported if m in known and m != name)
         for ont in g.subjects(RDF.type, OWL.Ontology):
             desc = g.value(ont, RDFS.comment) or g.value(
                 ont, URIRef("http://purl.org/dc/terms/description")
             )
             if isinstance(desc, Literal):
                 onto.descriptions[name] = str(desc)
+        if name in meta_graphs:
+            continue
         for c in g.subjects(RDF.type, OWL.Class):
             if isinstance(c, URIRef) and str(c).startswith(TW_NS):
                 onto.cls_module.setdefault(c, name)
@@ -408,11 +420,11 @@ def build_overview(fig: Figure, onto: Ontology) -> tuple[list[Node], list[Edge]]
 def build_modules(fig: Figure, onto: Ontology, cfg: dict) -> tuple[list[Node], list[Edge]]:
     desc = cfg.get("module_descriptions", {})
     nodes: dict[str, Node] = {}
-    names = ["base", *sorted(m for m in onto.imports if m not in ("base", "core")), "core"]
-    for m in names:
+    infra = ("base", "qudt-vocabulary", "core")  # file-name titles, grey
+    names = ["base", "qudt-vocabulary", *sorted(m for m in onto.imports if m not in infra), "core"]
+    for m in [n for n in names if n in onto.imports]:
         f, s = MOD_CLR.get(m, CLR_EXTERNAL)
-        title = m if m in ("base", "core") else m
-        title = f"twinship-{m}" if m in ("base", "core") else title
+        title = f"twinship-{m}" if m in infra else m
         lines = [desc[m]] if m in desc else []
         node = Node(f"m_{m.replace('-', '_')}", title, lines, f, s)
         _size(node)
